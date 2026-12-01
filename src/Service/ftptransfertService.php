@@ -1164,4 +1164,87 @@ class ftptransfertService
         $this->directoryZip($Rep, $nameRep, $nameFile, $content, "monbien");
         $this->generateExcel($properties, $Rep, $nameFile);
     }
+
+    // Protocole de transfert des annonces pour la plateforme Superimmo - poliris 4.11
+    public function trackerImmo(
+        PropertyRepository $propertyRepository,
+        PhotoRepository $photoRepository,
+        ComplementRepository $complementRepository,
+    )
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        $partenaire = 'TI';
+        $properties = $propertyRepository->reportpropertycsv4($partenaire);            // On récupère les biens à publier sur TrackerImmo
+
+        $rows = array();
+        foreach ($properties as $property){
+            $propriete = $propertyRepository->find($property['id']);
+            //destination du bien
+            $destination = $this->propertyService->getDestination($propriete);
+            $energies = $this->propertyService->getEnergies($propriete);
+            // Description de l'annonce
+            $annonce = $this->propertyService->getAnnonce($propriete);
+            //dd($annonce);
+
+            $dates = $this->propertyService->getDates($property);
+
+            // Calcul des honoraires en %
+            //$honoraires = round(100 - (($property['price'] * 100) / $property['priceFai']), 2);
+            //dd($property['price'], $property['priceFai'], $honoraires);
+
+            // Récupération des images liées au bien
+            $url = $this->propertyService->getUrlPhotos($property);
+            $titrephoto = $this->propertyService->getTitrePhotos($property);
+
+            // Orientation
+            $orientations = ['nord', 'est', 'sud', 'ouest'];
+            $orientation = $property['orientation'];
+
+            [$nord, $est, $sud, $ouest] = array_map(fn($o) => (int)($o === $orientation), $orientations);
+
+            // publication sur les réseaux
+            $publications = 'TI';
+            // version du document
+            $version = '4.11';
+
+            // Transformation terrace en booléen
+            if($property['terrace']){$terrace = 1;}else{$terrace = 0;}
+            if($property['isWithExclusivity'] === 1){$typeMandat = 'oui';}else{$typeMandat = 'non';}
+
+            $refDossier = 'paps_ti';
+            $infos = ['refDossier' => $refDossier, 'publications' => $publications, 'version' => $version, 'nord' => $nord, 'ouest' => $ouest, 'sud' => $sud, 'est' => $est, 'terrace' => $terrace, 'typeMandat' => $typeMandat];
+
+            // Equipements
+            $idcomplement = $property['idComplement'];
+            $equipments = $complementRepository->findBy(['id'=> $idcomplement]);
+            //dd($equipments);
+
+            // Récupération DPE & GES
+            $bilanDpe = $this->propertyService->getClasseDpe($propriete);
+            $bilanGes = $this->propertyService->getClasseGes($propriete);
+            if($bilanGes > $bilanDpe){
+                $bilanDpe = $bilanGes;
+            }
+
+            // Création d'une ligne du tableau
+            $data = $this->propertyService->arrayRow($propriete, $destination, $energies, $dates, $infos, $url, $titrephoto, $property, $version);
+            $row = [];
+            for ($i = 0; $i < count($data); $i++) {
+                //dd($data[$i+1]);
+                array_push($row, $data[$i+1]);
+            }
+            $rows[] = implode('!#', $row);
+        }
+
+        $content = implode("\n", $rows);
+
+        // PARTIE II : Génération du dossier et création fichier CSV
+        // ---------------------------------------------------------
+        $nameRep = 'ti';                     // Nom du dossier
+        $nameFile = 'paps_ti';               // Nom du Fichier sans extension
+        $Rep = 'doc/report/ti/';             // nom du répertoire final
+        $this->directoryZip($Rep, $nameRep, $nameFile, $content, "ti");
+        $this->generateExcel($properties, $Rep, $nameFile);
+    }
+
 }

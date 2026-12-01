@@ -61,6 +61,9 @@ class Publication
     #[ORM\Column]
     private ?bool $isPublishEtreProprio = false;
 
+    #[ORM\Column]
+    private ?bool $isPublishTrackerImmo = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -254,6 +257,18 @@ class Publication
     public function setIsPublishEtreProprio(bool $isPublishEtreProprio): static
     {
         $this->isPublishEtreProprio = $isPublishEtreProprio;
+
+        return $this;
+    }
+
+    public function isIsPublishTrackerImmo(): ?bool
+    {
+        return $this->isPublishTrackerImmo;
+    }
+
+    public function setIsPublishTrackerImmo(bool $isPublishTrackerImmo): static
+    {
+        $this->isPublishTrackerImmo = $isPublishTrackerImmo;
 
         return $this;
     }

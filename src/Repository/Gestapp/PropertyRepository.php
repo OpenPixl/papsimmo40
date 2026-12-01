@@ -362,6 +362,7 @@ class PropertyRepository extends ServiceEntityRepository
                 pu.isPublishhtlouer as isPublishhtlouer,
                 pu.isPublishBienici as isPublisBienici,
                 pu.isPublishClefsmoi as isPublishClefsmoi,
+                pu.isPublishTrackerImmo as isPublishTrackerImmo,
                 p.dupMandat as dupMandat,
                 p.id as id,
                 p.ref as ref,
@@ -413,6 +414,7 @@ class PropertyRepository extends ServiceEntityRepository
                 pu.isPublishhtlouer as isPublishhtlouer,
                 pu.isPublishBienici as isPublisBienici,
                 pu.isPublishClefsmoi as isPublishClefsmoi,
+                pu.isPublishTrackerImmo as isPublishTrackerImmo,
                 p.dupMandat as dupMandat,
                 p.id as id,
                 p.ref as ref,
@@ -1532,6 +1534,8 @@ class PropertyRepository extends ServiceEntityRepository
             $query->where('pu.isPublishEtreProprio = 1');
         }elseif($partenaire == "LBC"){
             $query->where('pu.isPublishleboncoin = 1');
+        }elseif($partenaire == "TI"){
+            $query->where('pu.isPublishTrackerImmo = 1');
         }
         $query->andWhere('p.isArchived = 0');
         $query->andWhere('p.isNomandat = 0');

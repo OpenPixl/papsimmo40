@@ -216,6 +216,8 @@ class PropertyController extends AbstractController
             $listProperties = $propertyRepository->listPublicationEmployed($user->getId());
         }
 
+        //dd($listProperties);
+
         $view = $this->renderView('gestapp/property/_listdiffusion.html.twig', [
             'listproperties' => $listProperties
         ]);
@@ -345,14 +347,12 @@ class PropertyController extends AbstractController
     #[Route('/getlistmandats', name:'op_gestapp_property_getlastmandat', methods: ['GET'])]
     public function getLastMandat(PropertyRepository $propertyRepository){
 
-        $properties = $propertyRepository->findBy(['isArchived'=> 0]);             // Récupération de la dernière propriété enregistrée
-
-        $listMandats = array();
-        foreach ($properties as $property)
-        {
-            $refMandat = $property->getRefMandat();
-            array_push($listMandats, $refMandat);
-        }
+        // Récupère uniquement les refMandat des biens non archivés (sans hydrater les entités)
+        $listMandats = $propertyRepository->createQueryBuilder('p')
+            ->select('p.RefMandat')
+            ->where('p.isArchived = 0')
+            ->getQuery()
+            ->getSingleColumnResult();
 
         return $this->json([
             'code'=> 200,

@@ -72,6 +72,10 @@ class PublicationType extends AbstractType
                 'label' => 'Publié sur "Etre Proprio" ?',
                 'required' => false
             ])
+            ->add('isPublishTrackerImmo', CheckboxType::class, [
+                'label' => 'Publié sur "TrackerImmo" ?',
+                'required' => false
+            ])
             //->add('sector', ChoiceType::class, [
             //    'label' => 'Secteur',
             //    'choices'  => [
