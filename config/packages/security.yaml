@@ -48,26 +48,13 @@ security:
     access_control:
         - { path: ^/opadmin/dashboard, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
         - { path: ^/espace_prescriber, roles: ROLE_PRECRIBER}
-        #- { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/properties, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/property, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/propriete, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/proprietes, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/employed, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/employeds, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/collaborateur, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/collaborateurs, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/customers, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/customer, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/client, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/clients, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/recos, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/reco, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/recommandation, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
-        - { path: ^/api/recommandations, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
         - { path: ^/authentication_token, roles: PUBLIC_ACCESS }
+        # --- API : exceptions publiques. Elles doivent rester AVANT la règle ^/api (Symfony applique la 1re règle qui correspond) ---
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS }                   # Swagger : utile en dev, désactivé en prod (api_platform.yaml)
         - { path: ^/api/search/collaborateur/, roles: PUBLIC_ACCESS }
-        - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }
+        - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }   # TEMPORAIRE : appelé par AppliPAPs (EncryptionService::getToken), à sécuriser à l'étape 2
+        # --- API : tout le reste exige un utilisateur authentifié par JWT (règle finale, cf. doc API Platform) ---
+        - { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
         - { path: ^/gestapp/transaction, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/customer, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/document, roles: ROLE_EMPLOYED }
