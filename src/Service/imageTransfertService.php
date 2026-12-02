@@ -37,15 +37,8 @@ class imageTransfertService
 
         $user = $this->employedRepository->findOneBy(['email' => $email]);
 
-        $scheme = $this->pathService->getScheme();
-        $port = $this->applicationService->getPwaHost();
-        $url = $this->applicationService->getPwaUrl();
-
-        if(!$port){
-            $imageUrl = $scheme.'://'.$url.'/prescriptors/'.$user->getSlug().'/'.$user->getAvatarName();
-        }else{
-            $imageUrl = $scheme.'://'.$url.':'.$port.'/prescriptors/'.$user->getSlug().'/'.$user->getAvatarName();
-        }
+        // URL de la PWA selon l'environnement (PWA_URL dans .env / .env.dev)
+        $imageUrl = $this->applicationService->getPwaBaseUrl().'/prescriptors/'.$user->getSlug().'/'.$user->getAvatarName();
 
         if(in_array("ROLE_PRESCRIBER", $jwtPayload->roles)) {
             $path = $this->targetDirectoryAvatar.$user->getSlug();
@@ -90,15 +83,8 @@ class imageTransfertService
         $email = $jwtPayload->email;
         $user = $this->employedRepository->findOneBy(['email' => $email]);
 
-        $scheme = $this->pathService->getScheme();
-        $port = $this->applicationService->getPwaHost();
-        $url = $this->applicationService->getPwaUrl();
-
-        if(!$port){
-            $imageUrl = $scheme.'://'.$url.'/prescriptors/'.$user->getSlug().'/'.$user->getCiFileName();
-        }else{
-            $imageUrl = $scheme.'://'.$url.':'.$port.'/prescriptors/'.$user->getSlug().'/'.$user->getCiFileName();
-        }
+        // URL de la PWA selon l'environnement (PWA_URL dans .env / .env.dev)
+        $imageUrl = $this->applicationService->getPwaBaseUrl().'/prescriptors/'.$user->getSlug().'/'.$user->getCiFileName();
 
         if(in_array("ROLE_PRESCRIBER", $jwtPayload->roles)) {
             $path = $this->targetDirectoryCi.$user->getSlug();
