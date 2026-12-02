@@ -125,41 +125,4 @@ class PrescriberController extends AbstractController
             'formView' => $view->getContent()
         ], 200);
     }
-
-    #[Route('/admin/prescriber/{id}/suppr/ci', name: 'op_admin_prescriber_suppr_ci', methods: ['GET'])]
-    public function supprCi(Employed $employed, entityManagerInterface $em)
-    {
-        $ciFilename = $employed->getCiFileName();
-        if ($ciFilename) {
-            $path = $this->targetDirectoryCi.$employed->getSlug(). '/' . $ciFilename;
-            // On vérifie si l'image existe
-            if (file_exists($path)) {
-                unlink($path);
-            }
-        }
-
-        return $this->json([
-            'type' => 'ci',
-            'message' => "La pièce d'identité a été correctement supprimée.",
-        ], 200);
-    }
-
-    #[Route('/admin/prescriber/{id}/suppr/avatar', name: 'op_admin_prescriber_suppr_avatar', methods: ['GET'])]
-    public function supprAvatar(Employed $employed, entityManagerInterface $em)
-    {
-        $AvatarName = $employed->getAvatarName();
-
-        if ($AvatarName) {
-            $path = $this->targetDirectoryAvatar.$employed->getSlug(). '/' . $AvatarName;
-            // On vérifie si l'image existe
-            if (file_exists($path)) {
-                unlink($path);
-            }
-        }
-
-        return $this->json([
-            'type' => 'avatar',
-            'message' => "La photo de profil a été correctement supprimée.",
-        ], 200);
-    }
 }

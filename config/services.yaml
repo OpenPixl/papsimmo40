@@ -51,11 +51,6 @@ services:
             - '@fos_elastica.finder.property'
             - '@fos_elastica.finder.customer'
 
-    App\Service\imageTransfertService:
-        arguments:
-            $targetDirectoryAvatar: '%kernel.project_dir%/public/employed/'
-            $targetDirectoryCi: '%kernel.project_dir%/public/employed/'
-
     App\Controller\Admin\PrescriberController:
       arguments:
         $targetDirectoryAvatar: '%kernel.project_dir%/public/employed/'

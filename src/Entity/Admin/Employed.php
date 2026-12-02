@@ -11,8 +11,6 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Controller\Api\Admin\Employed\AddEmployed;
 use App\Controller\Api\Admin\Employed\AddPrescriber;
-use App\Controller\Api\Admin\Employed\GetTokenEmailPrescripteur;
-use App\Controller\Api\Admin\Employed\GetTokenEmployed;
 use App\Controller\Api\Admin\Employed\updatePrescriberpassword;
 use App\Entity\Admin\Employed\Account;
 use App\Entity\Cart\Cart;
@@ -100,34 +98,6 @@ use Symfony\Component\Validator\Constraints as Assert;
                 'description' => "Récupérer la liste des collaborateurs filtrées.",
             ],
             normalizationContext: ['groups' => 'employed:search']
-        ),
-        new Get(
-            uriTemplate: '/authentication_token/{numCollaborator}/getToken',
-            uriVariables: [
-                'numCollaborator' => 'numCollaborator'
-            ],
-            requirements: ['numCollaborator' => '\d+'],
-            controller: GetTokenEmployed::class,
-            openapiContext: [
-                'summary' => "Récupérer un token par l'identifiant du mandataire",
-                'description' => "Récupérer un token par l'identifiant du mandataire",
-            ],
-            normalizationContext: ['groups' => 'employed:item'],
-            name: 'getTokenByNumCollaborator'
-        ),
-        new Get(
-            uriTemplate: '/authentication_token/prescripteur/{email}',
-            uriVariables: [
-                'email' => 'email'
-            ],
-            //requirements: ['email' => '\d+'],
-            controller: GetTokenEmailPrescripteur::class,
-            openapiContext: [
-                'summary' => "Récupérer un token par l'email du prescripteur",
-                'description' => "Récupérer un token par l'email du prescripteur",
-            ],
-            normalizationContext: ['groups' => 'employed:item'],
-            name: 'getTokenByEmailPrescripteur'
         ),
         new Post(
             uriTemplate: '/collaborateur',

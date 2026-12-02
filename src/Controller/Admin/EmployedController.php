@@ -9,7 +9,6 @@ use App\Form\Admin\ResettingPasswordType;
 use App\Repository\Admin\EmployedRepository;
 use App\Repository\Admin\NotificationRepository;
 use App\Repository\Gestapp\PropertyRepository;
-use App\Service\imageTransfertService;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
@@ -23,14 +22,6 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class EmployedController extends AbstractController
 {
-
-    private $imageTransfertService;
-
-    public function __construct(ImageTransfertService $imageTransfertService)
-    {
-        $this->imageTransfertService = $imageTransfertService;
-    }
-
     #[Route('/opadmin/employed/api/users', name: 'op_admin_employeds')]
     public function employeds(Request $request, EmployedRepository $repository)
     {
@@ -51,34 +42,6 @@ class EmployedController extends AbstractController
         return $this->render('webapp/page/employed/allemployed.html.twig', [
             'employeds' => $employedRepository->publishEmployedOnApp(),
         ]);
-    }
-
-    #[Route('/opadmin/employed/avatarTransfertApp/{name}', name: 'op_admin_employeds_avatarTransfertApp', methods: ['GET'])]
-    public function avatarTransfertApp(Request $request, $name): Response
-    {
-        $imageUrl = $request->get('url');
-
-        try {
-            $this->imageTransfertService->transfertAvatarImage($name, $request);
-            return $this->json([
-                'message' => "Image transférée",
-            ]);
-        } catch (\Exception $e) {
-            return $this->json(['error' => 'Accès non autorisé ->' . $e], 401);
-        }
-    }
-
-    #[Route('/opadmin/employed/ciTransfertApp/{name}', name: 'op_admin_employeds_ciTransfertApp', methods: ['GET'])]
-    public function ciTransfertApp(Request $request, $name): Response
-    {
-        try {
-            $this->imageTransfertService->transfertCiImage($name, $request);
-            return $this->json([
-                'message' => "Document transférée",
-            ]);
-        } catch (\Exception $e) {
-            return $this->json(['error' => 'Erreur lors du transfert sur le document : ' .$e->getMessage()], 401);
-        }
     }
 
     #[Route('/opadmin/employed/', name: 'op_admin_employed_index', methods: ['GET'])]
