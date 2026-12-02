@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use Psr\Log\LoggerInterface;
 use App\Entity\Admin\Application;
 use App\Entity\Gestapp\Transaction;
 use App\Repository\Admin\ApplicationRepository;
@@ -17,6 +18,7 @@ class EmailService
 {
 
     public function __construct(
+        private readonly LoggerInterface $logger,
         public TransactionRepository $transactionRepository,
         protected MailerInterface $mailer,
         protected RequestStack $request,
@@ -70,9 +72,11 @@ class EmailService
         try {
             $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
-            // some error prevented the email sending; display an
-            // error message or try to resend the message
-            dd($e);
+            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+            if ($session = $this->request->getCurrentRequest()?->getSession()) {
+                $session->getFlashBag()->add('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
+            }
         }
     }
 }

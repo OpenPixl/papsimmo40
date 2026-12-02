@@ -6,9 +6,10 @@ when@dev:
     monolog:
         handlers:
             main:
-                type: stream
+                type: rotating_file   # un fichier par jour : dev-AAAA-MM-JJ.log
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
+                max_files: 7          # conserve 7 jours, supprime les plus anciens
                 channels: ["!event"]
             # uncomment to get logging in your browser
             # you may have to allow bigger header sizes in your Web server configuration

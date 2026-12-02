@@ -1243,7 +1243,7 @@ class ftptransfertService
         $nameRep = 'ti';                     // Nom du dossier
         $nameFile = 'paps_ti';               // Nom du Fichier sans extension
         $Rep = 'doc/report/ti/';             // nom du répertoire final
-        $this->directoryZip($Rep, $nameRep, $nameFile, $content, "ti");
+        $this->directoryZip($Rep, $nameRep, $nameFile, $content, "paps_ti");
         $this->generateExcel($properties, $Rep, $nameFile);
     }
 

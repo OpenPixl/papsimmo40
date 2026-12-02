@@ -1,16 +1,25 @@
-{% for label, messages in app.flashes %}
-    {% for message in messages %}
-        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
-            <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="toast-header text-white bg-{{ label }}">
-                    <strong class="me-auto">Notification Système</strong>
-                    <small>Maintenant</small>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+{#
+    Affiche les messages flash sous forme de toasts Bootstrap.
+    Le label du flash sert de couleur Bootstrap (success, danger, warning, info).
+    Seuls ces labels sont consommés : les flashes spécifiques (ex. verify_email_error)
+    restent gérés par leurs propres pages.
+#}
+{% set flashes = app.flashes(['success', 'danger', 'warning', 'info']) %}
+{% if flashes is not empty %}
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        {% for label, messages in flashes %}
+            {% for message in messages %}
+                <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header text-white bg-{{ label }}">
+                        <strong class="me-auto">Notification Système</strong>
+                        <small>Maintenant</small>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fermer"></button>
+                    </div>
+                    <div class="toast-body bg-white">
+                        {{ message }}
+                    </div>
                 </div>
-                <div class="toast-body">
-                    {{ message }}
-                </div>
-            </div>
-        </div>
-    {% endfor %}
-{% endfor %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

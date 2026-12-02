@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use Psr\Log\LoggerInterface;
 use App\Entity\Admin\Contact;
 use App\Form\Admin\ContactSupportType;
 use App\Repository\Admin\ContactRepository;
@@ -11,10 +12,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class MailController extends AbstractController
 {
+    public function __construct(private readonly LoggerInterface $logger)
+    {
+    }
+
     #[Route('/admin/mail', name: 'app_admin_mail')]
     public function index(): Response
     {
@@ -63,9 +68,9 @@ class MailController extends AbstractController
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
 
             return $this->redirectToRoute('op_admin_dashboard_index', [], Response::HTTP_SEE_OTHER);

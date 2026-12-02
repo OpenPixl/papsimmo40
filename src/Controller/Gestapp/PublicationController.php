@@ -266,7 +266,7 @@ class PublicationController extends AbstractController
                 $rows[] = implode('!#', $data);
             }
             $content = implode("\n", $rows);
-            dd($content);
+            //dd($content);
         }
         elseif ($diffuseur == 'FIG'){
             $properties = $propertyRepository->reportpropertyfigaroFTP();
@@ -336,11 +336,11 @@ class PublicationController extends AbstractController
                 $rows[] = implode('!#', $data);
             }
             $content = implode("\n", $rows);
-            dd($content);
+            //dd($content);
         }
         else{
             $properties = [];
-            dd($properties);
+            //dd($properties);
         }
     }
 

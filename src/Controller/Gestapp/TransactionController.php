@@ -2,6 +2,7 @@
 
 namespace App\Controller\Gestapp;
 
+use Psr\Log\LoggerInterface;
 use App\Entity\Admin\Application;
 use App\Entity\Gestapp\Customer;
 use App\Entity\Gestapp\Transaction;
@@ -54,6 +55,7 @@ class TransactionController extends AbstractController
     }
 
     public function __construct(
+        private readonly LoggerInterface $logger,
         public NotificationService $notificationService,
         public EmailService        $emailService,
         public TransactionService  $transactionService,
@@ -1858,9 +1860,9 @@ class TransactionController extends AbstractController
                         $mailer->send($email);
                         $this->notificationService->setDocumentTransaction('SoftPAPs', 'Transaction', $transaction);
                     } catch (TransportExceptionInterface $e) {
-                        // some error prevented the email sending; display an
-                        // error message or try to resend the message
-                        dd($e);
+                        // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                        $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                        $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
                     }
                 }
             }
@@ -2000,9 +2002,9 @@ class TransactionController extends AbstractController
                         try {
                             $mailer->send($email);
                         } catch (TransportExceptionInterface $e) {
-                            // some error prevented the email sending; display an
-                            // error message or try to resend the message
-                            dd($e);
+                            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                            $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
                         }
                     }
                 }
@@ -2091,9 +2093,9 @@ class TransactionController extends AbstractController
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
         }
 
@@ -2336,9 +2338,9 @@ class TransactionController extends AbstractController
                         try {
                             $mailer->send($email);
                         } catch (TransportExceptionInterface $e) {
-                            // some error prevented the email sending; display an
-                            // error message or try to resend the message
-                            dd($e);
+                            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                            $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
                         }
                     }
                 }
@@ -2424,9 +2426,9 @@ class TransactionController extends AbstractController
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
         }
 
@@ -2651,9 +2653,9 @@ class TransactionController extends AbstractController
                         try {
                             $mailer->send($email);
                         } catch (TransportExceptionInterface $e) {
-                            // some error prevented the email sending; display an
-                            // error message or try to resend the message
-                            dd($e);
+                            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                            $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
                         }
                     }
                 }
@@ -2801,9 +2803,9 @@ class TransactionController extends AbstractController
                         try {
                             $mailer->send($email);
                         } catch (TransportExceptionInterface $e) {
-                            // some error prevented the email sending; display an
-                            // error message or try to resend the message
-                            dd($e);
+                            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                            $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
                         }
                     }
                 }
@@ -2898,9 +2900,9 @@ class TransactionController extends AbstractController
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
         }
 

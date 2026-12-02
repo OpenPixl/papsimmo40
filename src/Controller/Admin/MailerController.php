@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use Psr\Log\LoggerInterface;
 use App\Entity\Gestapp\Transaction;
 use App\Repository\Gestapp\TransactionRepository;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -14,6 +15,10 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MailerController extends AbstractController
 {
+    public function __construct(private readonly LoggerInterface $logger)
+    {
+    }
+
     #[Route('/admin/mailer', name: 'app_admin_mailer')]
     public function index(): Response
     {
@@ -41,9 +46,9 @@ class MailerController extends AbstractController
         try {
             $mailer->send($email);
         } catch (TransportExceptionInterface $e) {
-            // some error prevented the email sending; display an
-            // error message or try to resend the message
-            dd($e);
+            // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+            $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+            $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
         }
         return $this->render('admin/mailer/index.html.twig', [
             'controller_name' => 'MailerController',

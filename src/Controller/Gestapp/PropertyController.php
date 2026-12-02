@@ -254,7 +254,7 @@ class PropertyController extends AbstractController
             $diffuseur
         );
 
-        dd();
+        //dd();
 
         return $this->render('gestapp/publication/showbyproperty.html.twig', [
             'publication' => $publication,
@@ -1298,7 +1298,7 @@ class PropertyController extends AbstractController
     public function CheckBoxesDel(Request $request)
     {
         $array = $request->getContent();
-        dd($array);
+        //dd($array);
     }
 
     /**

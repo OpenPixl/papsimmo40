@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use Psr\Log\LoggerInterface;
 use App\Entity\Admin\Contact;
 use App\Entity\Admin\Employed;
 use App\Entity\Gestapp\Property;
@@ -21,6 +22,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/contact')]
 class ContactController extends AbstractController
 {
+    public function __construct(private readonly LoggerInterface $logger)
+    {
+    }
+
     #[Route('/', name: 'op_admin_contact_index', methods: ['GET'])]
     public function index(ContactRepository $contactRepository, PaginatorInterface $paginator, Request $request): Response
     {
@@ -99,9 +104,9 @@ class ContactController extends AbstractController
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
 
             return $this->redirectToRoute('op_webapp_public_index', [], Response::HTTP_SEE_OTHER);
@@ -213,9 +218,9 @@ Cordialement");
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
 
             return $this->json([
@@ -256,9 +261,9 @@ Cordialement");
             try {
                 $mailer->send($email);
             } catch (TransportExceptionInterface $e) {
-                // some error prevented the email sending; display an
-                // error message or try to resend the message
-                dd($e);
+                // Échec d'envoi : on journalise l'erreur et on prévient l'utilisateur
+                $this->logger->error('Échec d\'envoi d\'email : '.$e->getMessage(), ['exception' => $e]);
+                $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
 
             return $this->redirectToRoute('op_admin_contact_offline', [], Response::HTTP_SEE_OTHER);
