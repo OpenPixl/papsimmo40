@@ -46,15 +46,17 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
-        - { path: ^/opadmin/dashboard, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
+        - { path: ^/opadmin/dashboard, roles: [ROLE_EMPLOYED, ROLE_PRESCRIBER] }   # le compte technique n'a rien à faire dans le back-office
         - { path: ^/espace_prescriber, roles: ROLE_PRECRIBER}
         - { path: ^/authentication_token, roles: PUBLIC_ACCESS }
         # --- API : exceptions publiques. Elles doivent rester AVANT la règle ^/api (Symfony applique la 1re règle qui correspond) ---
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }                   # Swagger : utile en dev, désactivé en prod (api_platform.yaml)
         - { path: ^/api/search/collaborateur/, roles: PUBLIC_ACCESS }
         - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }   # TEMPORAIRE : appelé par AppliPAPs (EncryptionService::getToken), à sécuriser à l'étape 2
+        # --- API réservée à AppliPAPs (compte technique ROLE_API), serveur à serveur ---
+        - { path: ^/api/applipaps, roles: ROLE_API }
         # --- API : tout le reste exige un utilisateur authentifié par JWT (règle finale, cf. doc API Platform) ---
-        - { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_API, ROLE_PRESCRIBER] }
+        - { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_PRESCRIBER] }   # ROLE_API limité à /api/applipaps
         - { path: ^/gestapp/transaction, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/customer, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/document, roles: ROLE_EMPLOYED }
