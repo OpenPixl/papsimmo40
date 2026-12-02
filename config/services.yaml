@@ -21,8 +21,9 @@ parameters:
     property_doc_directory: '%kernel.project_dir%/public/properties/'
     property_product_directory: '%kernel.project_dir%/public/images/product/'
     prescriber_ci_directory: '%kernel.project_dir%/public/doc/prescriber/ci/'
-    customer_ci_directory: '%kernel.project_dir%/public/customer/'
-    customer_kbis_directory: '%kernel.project_dir%/public/customer/'
+    # Pièces d'identité / Kbis clients HORS de public/ : servis par CustomerFileController
+    customer_ci_directory: '%kernel.project_dir%/var/storage/customer/'
+    customer_kbis_directory: '%kernel.project_dir%/var/storage/customer/'
 
 services:
     # default configuration for services in *this* file
