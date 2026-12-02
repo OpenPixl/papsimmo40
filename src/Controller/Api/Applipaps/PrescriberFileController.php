@@ -23,7 +23,9 @@ final class PrescriberFileController extends AbstractController
     private const MIME_TYPES = ['image/png', 'image/jpeg'];  // idem
 
     public function __construct(
-        #[Autowire('%kernel.project_dir%/public/employed/')] private string $targetDirectory,
+        #[Autowire('%kernel.project_dir%/public/employed/')] private string $avatarDirectory,
+        // Pièces d'identité HORS de public/ : jamais servies par le serveur web
+        #[Autowire('%kernel.project_dir%/var/storage/prescriber/')] private string $ciDirectory,
     ) {}
 
     #[Route('', name: 'api_applipaps_prescriber_file_upload', methods: ['POST'])]
@@ -42,7 +44,7 @@ final class PrescriberFileController extends AbstractController
             return $this->json(['error' => 'Aucun fichier attendu pour ce profil.'], 409);
         }
 
-        $file->move($this->directory($employed), $filename);
+        $file->move($this->directory($employed, $type), $filename);
 
         return $this->json(['message' => 'Fichier enregistré.']);
     }
@@ -52,7 +54,7 @@ final class PrescriberFileController extends AbstractController
     {
         $filename = $this->expectedFilename($employed, $type);
         if (null !== $filename) {
-            $path = $this->directory($employed).'/'.$filename;
+            $path = $this->directory($employed, $type).'/'.$filename;
             if (is_file($path)) {
                 unlink($path);
             }
@@ -72,11 +74,13 @@ final class PrescriberFileController extends AbstractController
         }
         $name = 'ci' === $type ? $employed->getCiFileName() : $employed->getAvatarName();
 
-        return $name && preg_match('/^'.$type.'-[A-Za-z0-9_-]+\.(jpe?g|png)$/', $name) ? $name : null;
+        return $name && preg_match('/^'.$type.'-[A-Za-z0-9_-]+\.(jpe?g|png|pdf)$/', $name) ? $name : null;
     }
 
-    private function directory(Employed $employed): string
+    private function directory(Employed $employed, string $type): string
     {
-        return rtrim($this->targetDirectory, '/').'/'.$employed->getSlug();
+        $base = 'ci' === $type ? $this->ciDirectory : $this->avatarDirectory;
+
+        return rtrim($base, '/').'/'.$employed->getSlug();
     }
 }

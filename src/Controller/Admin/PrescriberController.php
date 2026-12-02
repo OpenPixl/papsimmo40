@@ -63,6 +63,7 @@ class PrescriberController extends AbstractController
         SluggerInterface $slugger,
         EntityManagerInterface $em)
     {
+        $this->denyAccessUnlessGranted('ROLE_EMPLOYED');
         $form = $this->createForm(PrescriberType::class, $employed, [
             'action' => $this->generateUrl('op_admin_prescriber_edit_ci', [
                 'id' => $employed->getId()
@@ -79,21 +80,18 @@ class PrescriberController extends AbstractController
             $cipdf = $form->get('ciFileName')->getData();
             $ciFilename = $employed->getCiFileName();
             if($cipdf) {
+                $directory = rtrim($this->targetDirectoryCi, '/').'/'.$employed->getSlug();
                 if ($ciFilename) {
-                    $pathheader = $this->getParameter('employed_ci_directory') . '/' . $ciFilename;
+                    $pathheader = $directory . '/' . $ciFilename;
                     // On vérifie si l'image existe
                     if (file_exists($pathheader)) {
                         unlink($pathheader);
                     }
                 }
-                $originalFilename = pathinfo($cipdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
-                $newFilename = $safeFilename . '.' . $cipdf->guessExtension();
+                // Même nommage que AppliPAPs : "ci-{slug}.ext"
+                $newFilename = 'ci-' . $employed->getSlug() . '.' . $cipdf->guessExtension();
                 try {
-                    $cipdf->move(
-                        $this->getParameter('transaction_acte_directory'),
-                        $newFilename
-                    );
+                    $cipdf->move($directory, $newFilename);
                 } catch (FileException $e) {
                     // ... handle exception if something happens during file upload
                 }

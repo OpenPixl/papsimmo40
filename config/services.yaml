@@ -54,7 +54,7 @@ services:
     App\Controller\Admin\PrescriberController:
       arguments:
         $targetDirectoryAvatar: '%kernel.project_dir%/public/employed/'
-        $targetDirectoryCi: '%kernel.project_dir%/public/employed/'
+        $targetDirectoryCi: '%kernel.project_dir%/var/storage/prescriber/'
 
     App\Service\ftptransfertService:
         arguments:
