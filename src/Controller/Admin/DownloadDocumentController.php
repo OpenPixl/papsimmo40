@@ -6,8 +6,10 @@ use App\Repository\Gestapp\PropertyRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/gestapp/downloaddocument')]
+#[IsGranted('ROLE_ADMIN')]   // liste TOUS les documents clients : admin uniquement
 class DownloadDocumentController extends AbstractController
 {
     #[Route('/docs', name: 'app_admin_download_document_docs')]
