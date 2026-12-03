@@ -16,8 +16,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
+// Outils de migration ponctuels qui modifient la base et le disque : super-admin uniquement
+#[IsGranted('ROLE_SUPER_ADMIN')]
 class AdaptbddController extends AbstractController
 {
     #[Route('/admin/adaptbdd', name: 'op_admin_adaptbdd_index')]

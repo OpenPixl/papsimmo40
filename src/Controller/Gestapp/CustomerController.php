@@ -52,6 +52,7 @@ class CustomerController extends AbstractController
 
     #[Route('/renamedir', name: 'op_gestapp_customer_renamedir',  methods: ['GET', 'POST'])]
     public function renameDir(CustomerRepository $customerRepository, SluggerInterface $slugger, EntityManagerInterface $em){
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
         $customers  = $customerRepository->findAll();
         foreach ($customers as $customer){
             $tclient = $customer->getTypeClient();
