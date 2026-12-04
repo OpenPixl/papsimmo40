@@ -48,6 +48,11 @@ DirectoryIndex index.php
     RewriteCond %{ENV:REDIRECT_STATUS} =""
     RewriteRule ^index\.php(?:/(.*)|$) %{ENV:BASE}/$1 [R=301,L]
 
+    # Filet de sécurité : les documents sensibles sont servis depuis private/
+    # par des contrôleurs qui vérifient les droits. Si un fichier réapparaît
+    # dans l'un de ces dossiers publics, Apache refuse de le servir (403).
+    RewriteRule ^(?:properties/[^/]+/documents|customer|doc/(?:transaction|prescriber))(?:/|$) - [F,L]
+
     # If the requested filename exists, simply serve it.
     # We only want to let Apache serve files and not directories.
     # Rewrite all other queries to the front controller.
