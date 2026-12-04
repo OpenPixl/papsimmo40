@@ -258,68 +258,15 @@ class AnnulationController extends AbstractController
                         // ... handle exception if something happens during file upload
                     }
 
+                    // L'ancien justificatif est remplacé : on le supprime s'il porte un autre nom
+                    $oldName = $annulation->getSupportName();
+                    if ($oldName && $oldName !== $newName && basename($oldName) === $oldName && is_file($pathdir.$oldName)) {
+                        unlink($pathdir.$oldName);
+                    }
                     $annulation->setSupportName($newName);
                 }
 
-                $supportFact = $form->get('supportFact')->getData();
-                if($supportFact){
-                    // Ajout de la nouvelle photo
-                    $originalName = pathinfo($supportFact->getClientOriginalName(), PATHINFO_FILENAME);
-                    // this is needed to safely include the file name as part of the URL
-                    $safeName = 'annfact-'.$this->withoutPrefix($slugger->slug($originalName), 'annfact-');
-                    $newName = $safeName.'.'.$supportFact->guessExtension();
-
-                    // Move the file to the directory where brochures are stored
-                    try {
-                        if (is_dir($pathdir)){
-                            $supportFact->move(
-                                $pathdir,
-                                $newName
-                            );
-                        }else{
-                            // Création du répertoire s'il n'existe pas.
-                            mkdir($pathdir."/", 0775, true);
-                            $supportFact->move(
-                                $pathdir,
-                                $newName
-                            );
-                        }
-                    } catch (FileException $e) {
-                        // ... handle exception if something happens during file upload
-                    }
-
-                    $annulation->setSupportFact($newName);
-                }
-
-                $supportFactColl = $form->get('supportFactColl')->getData();
-                if($supportFactColl){
-                    // Ajout de la nouvelle photo
-                    $originalName = pathinfo($supportFactColl->getClientOriginalName(), PATHINFO_FILENAME);
-                    // this is needed to safely include the file name as part of the URL
-                    $safeName = 'annfactcoll-'.$this->withoutPrefix($slugger->slug($originalName), 'annfactcoll-');
-                    $newName = $safeName.'.'.$supportFactColl->guessExtension();
-
-                    // Move the file to the directory where brochures are stored
-                    try {
-                        if (is_dir($pathdir)){
-                            $supportFactColl->move(
-                                $pathdir,
-                                $newName
-                            );
-                        }else{
-                            // Création du répertoire s'il n'existe pas.
-                            mkdir($pathdir."/", 0775, true);
-                            $supportFactColl->move(
-                                $pathdir,
-                                $newName
-                            );
-                        }
-                    } catch (FileException $e) {
-                        // ... handle exception if something happens during file upload
-                    }
-
-                    $annulation->setSupportFactColl($newName);
-                }
+                // Les factures (client, collaborateur) se déposent via newFile() : AnnulationType n'a que supportFile
 
                 $annulation->setAuthor($user->getFirstName().' '.$user->getLastName());
 
@@ -375,15 +322,21 @@ class AnnulationController extends AbstractController
         $transaction = $annulation->getTransaction();
         $access = $this->access($transaction);
 
-        if($annulation->getSupportName() == null && $annulation->getSupportFact() == null && $annulation->getSupportFactColl() == null){
+        // Premier document manquant, quel que soit l'ordre dans lequel les autres ont été déposés ou supprimés
+        if (null === $annulation->getSupportName()) {
             $label = 'Attestation d\'annulation du notaire';
-            $doctype= 'attestation_notaire';
-        }else if ($annulation->getSupportName() !== null && $annulation->getSupportFact() == null && $annulation->getSupportFactColl() == null){
-            $label = 'Attestation d\'annulation du notaire';
-            $doctype= 'facture_client';
-        }else if ($annulation->getSupportName() !== null && $annulation->getSupportFact() == !null && $annulation->getSupportFactColl() == null){
-            $label = 'Attestation d\'annulation du notaire';
+            $doctype = 'attestation_notaire';
+        } elseif (null === $annulation->getSupportFact()) {
+            $label = 'Facture au client';
+            $doctype = 'facture_client';
+        } elseif (null === $annulation->getSupportFactColl()) {
+            $label = 'Facture du collaborateur';
             $doctype = 'facture_collaborateur';
+        } else {
+            return $this->json([
+                'code' => 200,
+                'formView' => '<p class="mb-0">Toutes les pièces de l\'annulation ont déjà été déposées.</p>',
+            ], 200);
         }
 
         $form = $this->createFormBuilder(null,
