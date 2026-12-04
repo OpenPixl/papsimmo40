@@ -47,6 +47,14 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/opadmin/dashboard, roles: [ROLE_EMPLOYED, ROLE_PRESCRIBER] }   # le compte technique n'a rien à faire dans le back-office
+        # --- Back-office : administration réservée aux admins. Exceptions AVANT la règle ^/opadmin ---
+        - { path: ^/opadmin/employed/\d+/edit$, roles: ROLE_PRESCRIBER }   # « Mon profil » : propriétaire ou admin, vérifié dans le contrôleur
+        - { path: ^/opadmin/selectemployed/, roles: ROLE_EMPLOYED }        # liste des biens
+        - { path: ^/opadmin, roles: ROLE_ADMIN }
+        - { path: ^/admin/employed, roles: ROLE_ADMIN }
+        - { path: ^/(del|prescriber_del)/, roles: ROLE_ADMIN }
+        - { path: ^/supadmin, roles: ROLE_SUPER_ADMIN }
+        - { path: ^/test/, roles: ROLE_SUPER_ADMIN }
         - { path: ^/espace_prescriber, roles: ROLE_PRECRIBER}
         - { path: ^/authentication_token, roles: PUBLIC_ACCESS }
         # --- API : exceptions publiques. Elles doivent rester AVANT la règle ^/api (Symfony applique la 1re règle qui correspond) ---

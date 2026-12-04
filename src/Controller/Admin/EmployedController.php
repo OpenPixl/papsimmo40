@@ -173,6 +173,10 @@ class EmployedController extends AbstractController
     #[Route('/opadmin/employed/{id}/edit', name: 'op_admin_employed_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SluggerInterface $slugger, Employed $employed, EmployedRepository $employedRepository, EntityManagerInterface $entityManager): Response
     {
+        // « Mon profil » : chacun ne modifie que sa propre fiche, sauf les admins
+        if ($this->getUser()?->getId() !== $employed->getId() && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
         $form = $this->createForm(EmployedType::class, $employed, [
             'action'=>$this->generateUrl('op_admin_employed_edit', ['id' => $employed->getId()]),
             'method' => 'POST'
