@@ -76,6 +76,14 @@ security:
         - { path: ^/gestapp/photo/public/, roles: PUBLIC_ACCESS }
         - { path: ^/gestapp/reco/public/, roles: ROLE_PRESCRIBER }
         - { path: ^/gestapp, roles: ROLE_EMPLOYED }
+        # --- /webapp : pages du site public d'abord, puis édition du site réservée aux admins ---
+        - { path: ^/webapp/(page/slug/|page/search/|public/|withproperty/|section/frontbypage/|articles/(onearticle/|articlesByCat/|fivelstproperty$)), roles: PUBLIC_ACCESS }
+        - { path: ^/webapp/articles/\d+$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/webapp/cart/, roles: ROLE_EMPLOYED }
+        - { path: ^/webapp, roles: ROLE_ADMIN }
+        - { path: ^/soap, roles: ROLE_ADMIN }
+        - { path: ^/security/register$, roles: ROLE_SUPER_ADMIN }
+        - { path: ^/report/, roles: PUBLIC_ACCESS }   # flux lus par les portails d'annonces : doit rester public
         - { path: ^/cart, roles: ROLE_EMPLOYED }
         # - { path: ^/profile, roles: ROLE_USER }
 
