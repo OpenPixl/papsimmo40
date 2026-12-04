@@ -2,6 +2,7 @@
 
 namespace App\Security\Admin;
 
+use App\Service\ApplicationService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +24,7 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
 
     private UrlGeneratorInterface $urlGenerator;
 
-    public function __construct(UrlGeneratorInterface $urlGenerator)
+    public function __construct(UrlGeneratorInterface $urlGenerator, private readonly ApplicationService $applicationService)
     {
         $this->urlGenerator = $urlGenerator;
     }
@@ -47,6 +48,11 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
     {
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
+        }
+
+        // Prescripteurs : leur espace est dans AppliPAPs (le back-office est réservé aux employés)
+        if (!array_intersect(['ROLE_EMPLOYED', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN'], $token->getRoleNames())) {
+            return new RedirectResponse($this->applicationService->getPwaBaseUrl());
         }
 
         // For example:

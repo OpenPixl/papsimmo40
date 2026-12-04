@@ -62,7 +62,6 @@ security:
         - { path: ^/admin/search/propertydashboard/, roles: ROLE_PRESCRIBER }
         - { path: ^/admin/(search|pdf|prescriber), roles: ROLE_EMPLOYED }
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/espace_prescriber, roles: ROLE_PRECRIBER}
         - { path: ^/authentication_token, roles: PUBLIC_ACCESS }
         # --- API : exceptions publiques. Elles doivent rester AVANT la règle ^/api (Symfony applique la 1re règle qui correspond) ---
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }                   # Swagger : utile en dev, désactivé en prod (api_platform.yaml)
@@ -74,7 +73,6 @@ security:
         # --- /gestapp : site public et espace prescripteur d'abord, puis tout le back-office pour les employés ---
         - { path: ^/gestapp/propertypublic/(lastproperty|oneproperty/[^/]+|allpropertiessales|allpropertiesrent)$, roles: PUBLIC_ACCESS }
         - { path: ^/gestapp/photo/public/, roles: PUBLIC_ACCESS }
-        - { path: ^/gestapp/reco/public/, roles: ROLE_PRESCRIBER }
         - { path: ^/gestapp, roles: ROLE_EMPLOYED }
         # --- /webapp : pages du site public d'abord, puis édition du site réservée aux admins ---
         - { path: ^/webapp/(page/slug/|page/search/|public/|withproperty/|section/frontbypage/|articles/(onearticle/|articlesByCat/|fivelstproperty$)), roles: PUBLIC_ACCESS }

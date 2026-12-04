@@ -8,7 +8,6 @@ use App\Entity\Gestapp\Customer;
 use App\Entity\Gestapp\Property;
 use App\Entity\Gestapp\Publication;
 use App\Entity\Gestapp\Reco;
-use App\Form\Gestapp\Reco2Type;
 use App\Form\Gestapp\RecoType;
 use App\Repository\Admin\EmployedRepository;
 use App\Repository\Gestapp\choice\OtherOptionRepository;
@@ -18,7 +17,6 @@ use App\Repository\Gestapp\choice\PropertyEquipementRepository;
 use App\Repository\Gestapp\choice\propertyFamilyRepository;
 use App\Repository\Gestapp\choice\propertyRubricRepository;
 use App\Repository\Gestapp\choice\propertyRubricssRepository;
-use App\Repository\Gestapp\choice\StatutRecoRepository;
 use App\Repository\Gestapp\ComplementRepository;
 use App\Repository\Gestapp\PropertyRepository;
 use App\Repository\Gestapp\PublicationRepository;
@@ -60,70 +58,6 @@ class RecoController extends AbstractController
                 'recos' => $recos,
             ]);
         }
-    }
-
-    #[Route('/espace_partenaire', name: 'op_gestapp_reco_index_partenaire', methods: ['GET'])]
-    public function index_prescripteur(RecoRepository $recoRepository): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_PRESCRIBER');
-        //$hasAccess = $this->isGranted('ROLE_PRESCRIBER');
-        $user = $this->getUser();
-
-        $recos = $recoRepository->findBy(['refPrescripteur' => $user->getId()]);
-        $gains = 0;
-        foreach ($recos as $reco){
-            $gain = $reco->getCommission();
-            $gains = $gains + $gain;
-        }
-        return $this->render('gestapp/reco/indexPrescriber.html.twig', [
-            'recos' => $recos,
-            'gains' => $gains
-        ]);
-
-    }
-
-    #[Route('/newOnPublic', name: 'op_gestapp_reco_newonpublic', methods: ['GET', 'POST'])]
-    public function newOnPublic(Request $request, EntityManagerInterface $entityManager, StatutRecoRepository $statutRecoRepository): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_PRESCRIBER');
-        $user = $this->getUser();
-        $startReco = $statutRecoRepository->findOneBy(['id' => 1 ]);
-
-        $reco = new Reco();
-        $reco->setRefPrescripteur($user);
-        $reco->setStatutReco($startReco);
-        $reco->setRefEmployed($user->getReferent());
-        $reco->setAnnounceFirstName($user->getFirstName());
-        $reco->setAnnounceLastName($user->getLastName());
-        $reco->setAnnounceEmail($user->getEmail());
-        $reco->setAnnouncePhone($user->getGsm());
-        $form = $this->createForm(Reco2Type::class, $reco, [
-            'action' => $this->generateUrl('op_gestapp_reco_newonpublic') ,
-            'method' => 'POST',
-            'attr' => [
-                'id' => 'formReco'
-            ]
-        ]);
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $reco->setOpenRecoAt(new \DateTime('now'));
-            $reco->setAuthCustomer(0);
-            $reco->setAuthRGPD(0);
-
-            $entityManager->persist($reco);
-            $entityManager->flush();
-
-            return $this->redirectToRoute('op_gestapp_reco_index_partenaire', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->render('gestapp/reco/newonpublic.html.twig', [
-            'reco' => $reco,
-            'form' => $form,
-        ]);
-
     }
 
     #[Route('/gestapp/reco/new', name: 'op_gestapp_reco_new', methods: ['GET', 'POST'])]
@@ -180,21 +114,6 @@ class RecoController extends AbstractController
     public function show(Reco $reco): Response
     {
         return $this->render('gestapp/reco/show.html.twig', [
-            'reco' => $reco,
-        ]);
-    }
-
-    #[Route('/gestapp/reco/public/{id}', name: 'op_gestapp_reco_showonpublic', methods: ['GET'])]
-    public function showonpublic(Reco $reco): Response
-    {
-        // Un prescripteur ne voit que ses propres recommandations (le collaborateur référent et les admins aussi)
-        $userId = $this->getUser()?->getId();
-        if ($reco->getRefPrescripteur()?->getId() !== $userId
-            && $reco->getRefEmployed()?->getId() !== $userId
-            && !$this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException();
-        }
-        return $this->render('gestapp/reco/show_on_public.html.twig', [
             'reco' => $reco,
         ]);
     }

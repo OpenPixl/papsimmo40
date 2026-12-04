@@ -7,6 +7,7 @@ use App\Form\RegistrationForm2Type;
 use App\Form\RegistrationFormType;
 use App\Repository\Admin\EmployedRepository;
 use App\Security\EmailVerifier;
+use App\Service\ApplicationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -65,7 +66,7 @@ class RegistrationController extends AbstractController
     }
 
     #[Route('/security/register/prescriber', name: 'op_webapp_security_register_prescriber')]
-    public function registerPrescriber(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, EmployedRepository $employedRepository): Response
+    public function registerPrescriber(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, EmployedRepository $employedRepository, ApplicationService $applicationService): Response
     {
         $user = new Employed();
         $form = $this->createForm(RegistrationForm2Type::class, $user);
@@ -99,8 +100,8 @@ class RegistrationController extends AbstractController
                         ->htmlTemplate('registration/confirmation_email2.html.twig')
                 );
                 $this->addFlash('success', 'Votre compte est crée. Toutefois, nous controlons si cette inscription est issu d\'un être humain et nom d\'un robot informatique en vous envoyant un e-mail de confirmation à l\'adresse indiquée. L\'inscription sera définitive après validation de ce mail de votre part.');
-                // do anything else you need here, like send an email
-                return $this->redirectToRoute('op_admin_dashboard_index');
+                // L'espace prescripteur est dans AppliPAPs (le back-office papsimmo40 est réservé aux employés)
+                return $this->redirect($applicationService->getPwaBaseUrl());
             }else{
                 $this->addFlash('error_collaborator', "Le collaborateur n'existe pas.");
                 return $this->render('registration/register2.html.twig', [
