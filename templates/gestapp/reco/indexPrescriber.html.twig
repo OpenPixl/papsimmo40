@@ -36,9 +36,7 @@
 
             <div id="btnAddOptions" class="row justify-content-end my-3">
                 <div class="col-2">
-                    {% if is_granted('ROLE_PRESCRIBER') %}
-                        <a id="btnModalPrescriber" href="{{ path('op_admin_prescriber_edit_ci', {'id': app.user.id}) }}"><h3><i class="fa-duotone fa-solid fa-circle-user fa-2xl"></i></h3></a>
-                    {% endif %}
+                    {# Pièce d'identité du prescripteur : gérée depuis AppliPAPs (l'ancien lien menait à une route employé) #}
                 </div>
                 <div class="col-2">
                     <a id="btnAddReco" href="{{ path('op_gestapp_reco_newonpublic') }}"><h3><i class="fa-duotone fa-solid fa-circle-plus fa-2xl"></i></h3></a>

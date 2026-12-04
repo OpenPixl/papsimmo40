@@ -116,7 +116,7 @@ class RecoController extends AbstractController
             $entityManager->persist($reco);
             $entityManager->flush();
 
-            return $this->redirectToRoute('op_gestapp_reco_index_prescripteur', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('op_gestapp_reco_index_partenaire', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('gestapp/reco/newonpublic.html.twig', [
@@ -187,6 +187,13 @@ class RecoController extends AbstractController
     #[Route('/gestapp/reco/public/{id}', name: 'op_gestapp_reco_showonpublic', methods: ['GET'])]
     public function showonpublic(Reco $reco): Response
     {
+        // Un prescripteur ne voit que ses propres recommandations (le collaborateur référent et les admins aussi)
+        $userId = $this->getUser()?->getId();
+        if ($reco->getRefPrescripteur()?->getId() !== $userId
+            && $reco->getRefEmployed()?->getId() !== $userId
+            && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
         return $this->render('gestapp/reco/show_on_public.html.twig', [
             'reco' => $reco,
         ]);
