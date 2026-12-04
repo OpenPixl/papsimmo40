@@ -2981,24 +2981,6 @@ class TransactionController extends AbstractController
 
         $customers = $transaction->getCustomer();
 
-        // Suprression des documents dans leur répertoire
-        $PromisePdfName = $transaction->getPromisePdfFilename();
-        $pathPromisePdf = $this->getParameter('transaction_promise_directory').'/'.$PromisePdfName;
-        $ActePdfName = $transaction->getActePdfFilename();
-        $pathActePdf = $this->getParameter('transaction_acte_directory').'/'.$PromisePdfName;
-        $TracfinPdfName = $transaction->getTracfinPdfFilename();
-        $pathTracfinPdf = $this->getParameter('transaction_tracfin_directory').'/'.$PromisePdfName;
-
-        // On vérifie si les fichiers existe et on les supprime
-        if(file_exists($PromisePdfName)){
-            unlink($pathPromisePdf);
-        }
-        if(file_exists($ActePdfName)){
-            unlink($pathActePdf);
-        }
-        if(file_exists($TracfinPdfName)){
-            unlink($pathTracfinPdf);
-        }
         $em->remove($transaction);
         $em->flush();
 
