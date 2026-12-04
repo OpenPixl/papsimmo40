@@ -71,10 +71,11 @@ security:
         - { path: ^/api/applipaps, roles: ROLE_API }
         # --- API : tout le reste exige un utilisateur authentifié par JWT (règle finale, cf. doc API Platform) ---
         - { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_PRESCRIBER] }   # ROLE_API limité à /api/applipaps
-        - { path: ^/gestapp/transaction, roles: ROLE_EMPLOYED }
-        - { path: ^/gestapp/property/avenant, roles: ROLE_EMPLOYED }
-        - { path: ^/gestapp/customer, roles: ROLE_EMPLOYED }
-        - { path: ^/gestapp/document, roles: ROLE_EMPLOYED }
+        # --- /gestapp : site public et espace prescripteur d'abord, puis tout le back-office pour les employés ---
+        - { path: ^/gestapp/propertypublic/(lastproperty|oneproperty/[^/]+|allpropertiessales|allpropertiesrent)$, roles: PUBLIC_ACCESS }
+        - { path: ^/gestapp/photo/public/, roles: PUBLIC_ACCESS }
+        - { path: ^/gestapp/reco/public/, roles: ROLE_PRESCRIBER }
+        - { path: ^/gestapp, roles: ROLE_EMPLOYED }
         - { path: ^/cart, roles: ROLE_EMPLOYED }
         # - { path: ^/profile, roles: ROLE_USER }
 
