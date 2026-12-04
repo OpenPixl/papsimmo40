@@ -4,6 +4,7 @@ namespace App\Controller\Gestapp;
 
 use App\Entity\Gestapp\Customer;
 use App\Security\Voter\CustomerDocumentVoter;
+use App\Service\CustomerDocumentDirectories;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -18,6 +19,7 @@ final class CustomerFileController extends AbstractController
 {
     public function __construct(
         #[Autowire('%customer_ci_directory%')] private string $storageDirectory,
+        private CustomerDocumentDirectories $directories,
     ) {}
 
     #[Route('/gestapp/customer/{id}/fichier/{type}', name: 'op_gestapp_customer_file',
@@ -32,7 +34,7 @@ final class CustomerFileController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        foreach ($this->candidateDirectories($customer) as $dir) {
+        foreach ($this->directories->candidates($customer) as $dir) {
             $path = rtrim($this->storageDirectory, '/').'/'.$dir.'/'.$filename;
             if (is_file($path)) {
                 $response = new BinaryFileResponse($path);
@@ -45,23 +47,5 @@ final class CustomerFileController extends AbstractController
         }
 
         throw $this->createNotFoundException();
-    }
-
-    /**
-     * Les 3 conventions de nommage existantes (fiche client, fiche pro, dépôt depuis une transaction).
-     *
-     * @return string[]
-     */
-    private function candidateDirectories(Customer $customer): array
-    {
-        $dirs = [
-            $customer->getSlug().'_'.$customer->getId(),
-            $customer->getSlugStructure().'_'.$customer->getId(),
-            $customer->getLastName().'_'.$customer->getFirstName(),
-        ];
-
-        // Les valeurs viennent de la base : on écarte tout ce qui ressemble à un chemin
-        return array_unique(array_filter($dirs,
-            static fn (string $d) => '' !== trim($d, '_') && !str_contains($d, '/') && !str_contains($d, '..')));
     }
 }

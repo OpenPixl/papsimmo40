@@ -6,7 +6,7 @@ use App\Entity\Gestapp\Property;
 use App\Entity\Gestapp\Property\Avenant;
 use App\Entity\Gestapp\Transaction;
 use App\Security\Voter\TransactionDocumentVoter;
-use App\Service\PropertyService;
+use App\Service\PropertyDocumentDirectories;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -22,7 +22,7 @@ final class TransactionFileController extends AbstractController
 {
     public function __construct(
         #[Autowire('%property_doc_directory%')] private string $docDirectory,
-        private PropertyService $propertyService,
+        private PropertyDocumentDirectories $directories,
     ) {}
 
     #[Route('/gestapp/transaction/{id}/document/{name}', name: 'op_gestapp_transaction_document',
@@ -38,7 +38,7 @@ final class TransactionFileController extends AbstractController
 
         $property = $transaction->getProperty() ?? throw $this->createNotFoundException();
 
-        return $this->serveFromDirs($this->candidateDirectories($property), $name);
+        return $this->serveFromDirs($this->directories->candidates($property), $name);
     }
 
     #[Route('/gestapp/property/avenant/{id}/document', name: 'op_gestapp_property_avenant_document',
@@ -60,7 +60,7 @@ final class TransactionFileController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        return $this->serveFromDirs($this->candidateDirectories($property, $avenant->getPathDir()), $name);
+        return $this->serveFromDirs($this->directories->candidates($property, $avenant->getPathDir()), $name);
     }
 
     /** @return string[] */
@@ -113,30 +113,5 @@ final class TransactionFileController extends AbstractController
         }
 
         throw $this->createNotFoundException();
-    }
-
-    /**
-     * Les conventions de nommage du dossier du bien coexistent dans le code
-     * (PropertyService::getDir, ref avec « / » remplacé, ref suivie d'un « - », pathDir des avenants).
-     *
-     * @return string[]
-     */
-    private function candidateDirectories(Property $property, ?string $extraDir = null): array
-    {
-        $ref = str_replace('/', '-', (string) $property->getRef());
-        // « {ref}- » : dossier créé à tort par l'ancien calcul d'AnnulationController (corrigé)
-        $dirs = [$ref, $ref.'-'];
-        try {
-            array_unshift($dirs, $this->propertyService->getDir($property));
-        } catch (\Throwable) {
-            // ref ou refnumdate dans un ancien format : on se rabat sur les autres conventions
-        }
-        if ($extraDir) {
-            $dirs[] = trim(preg_replace('#/?documents/?$#', '', $extraDir), '/');
-        }
-
-        // Les valeurs viennent de la base : on écarte tout ce qui ressemble à un chemin
-        return array_unique(array_filter($dirs,
-            static fn (string $d) => '' !== trim($d, '-') && !str_contains($d, '/') && !str_contains($d, '..')));
     }
 }

@@ -1,29 +1,32 @@
 <div class="row mt-2 mb-2 scrollable-block">
     <div class="col-12">
         {% for content in contents %}
-            {% set pieces = 0 %}
-            {% for c in content.children|filter(c => c.type == 'file') %}
-                {% set pieces = pieces + 1 %}
-            {% endfor %}
-            <div class="accordion accordion-flush" id="accordion_{{ loop.index }}">
+            {% set customer = content.customer %}
+            <div class="accordion accordion-flush" id="accordionCustomer_{{ loop.index }}">
                 <div class="accordion-item">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-{{ loop.index }}" aria-expanded="false" aria-controls="flush-collapseOne">
-                            Dossier {{ content.name }} | {{ pieces }} documents
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flushCustomer-{{ loop.index }}" aria-expanded="false" aria-controls="flush-collapseOne">
+                            {{ customer.lastName }} {{ customer.firstName }} | {{ content.files|length }} documents
+                            {% if content.files|filter(f => not f.exists)|length > 0 %}<span class="text-danger ms-1">(fichier absent)</span>{% endif %}
                         </button>
                     </h2>
-                    <div id="flush-{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#accordion_{{ loop.index }}">
+                    <div id="flushCustomer-{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#accordionCustomer_{{ loop.index }}">
                         <div class="accordion-body p-1">
                             <div class="row g-1">
                                 <div class="col-4">
                                     <p class="mb-1"><b>Pièces</b></p>
-                                    {% if content.children is defined %}
-                                        <ul class="list-group">
-                                            {% for c in content.children|filter(c => c.type == 'file') %}
-                                                <li class="list-group-item p-1"><a href="{{ asset(c.path) }}">{{ c.name }}</a></li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
+                                    <ul class="list-group">
+                                        {% for file in content.files %}
+                                            <li class="list-group-item p-1">
+                                                {{ file.type == 'ci' ? "Pièce d'identité" : 'Kbis' }} :
+                                                {% if file.exists %}
+                                                    <a href="{{ path('op_gestapp_customer_file', {'id': customer.id, 'type': file.type}) }}">{{ file.name }}</a>
+                                                {% else %}
+                                                    {{ file.name }} <span class="text-danger">(fichier absent)</span>
+                                                {% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
                                 </div>
                             </div>
 
@@ -34,4 +37,3 @@
         {% endfor %}
     </div>
 </div>
-
