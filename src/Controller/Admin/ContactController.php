@@ -118,7 +118,7 @@ class ContactController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'op_admin_contact_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'op_admin_contact_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(Contact $contact): Response
     {
         return $this->render('admin/contact/show.html.twig', [
@@ -126,7 +126,7 @@ class ContactController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'op_admin_contact_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'op_admin_contact_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(Request $request, Contact $contact, ContactRepository $contactRepository): Response
     {
         $form = $this->createForm(ContactType::class, $contact);
@@ -135,7 +135,7 @@ class ContactController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $contactRepository->add($contact, true);
 
-            return $this->redirectToRoute('app_admin_contact_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('op_admin_contact_index', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('admin/contact/edit.html.twig', [
@@ -144,7 +144,7 @@ class ContactController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'op_admin_contact_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'op_admin_contact_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(Request $request, Contact $contact, ContactRepository $contactRepository): Response
     {
         if ($this->isCsrfTokenValid('delete'.$contact->getId(), $request->request->get('_token'))) {
@@ -266,7 +266,7 @@ Cordialement");
                 $this->addFlash('danger', "L'email n'a pas pu être envoyé. Veuillez réessayer ou contacter l'administrateur.");
             }
 
-            return $this->redirectToRoute('op_admin_contact_offline', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('op_webapp_public_offline', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('admin/contact/postcontactoffline.html.twig', [
