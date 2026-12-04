@@ -633,11 +633,7 @@ class AnnulationController extends AbstractController
             ], 200 );
         }
 
-        // récupération de la référence du dossier pour construire le chemin vers le dossier Property
-        $property = $propertyRepository->find($transaction->getProperty()->getId());
-        $ref = explode("/", $property->getRef());
-        $newref = $ref[0].'-'.$ref[1];
-        $pathdir = "/properties/".$newref."/documents/".$fileName;
+        $pathdir = $this->generateUrl('op_gestapp_transaction_document', ['id' => $transaction->getId(), 'name' => $fileName]);
 
         return $this->json([
             'code'=> 200,

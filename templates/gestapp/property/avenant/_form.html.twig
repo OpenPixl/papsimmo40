@@ -52,7 +52,7 @@
     <h6 class="fs-6 border-bottom mt-3 text-uppercase">Document déposé</h6>
     <div class="row">
         <div class="col-12">
-            <p class="mb-0"><a href="{{ asset('properties/'~avenant.pathDir~avenant.avenantName) }}">{{ avenant.avenantName }}</a></p>
+            <p class="mb-0"><a href="{{ path('op_gestapp_property_avenant_document', {'id': avenant.id}) }}">{{ avenant.avenantName }}</a></p>
         </div>
     </div>
     <div class="row d-none">

@@ -57,6 +57,7 @@ security:
         # --- API : tout le reste exige un utilisateur authentifié par JWT (règle finale, cf. doc API Platform) ---
         - { path: ^/api, roles: [ROLE_EMPLOYED, ROLE_PRESCRIBER] }   # ROLE_API limité à /api/applipaps
         - { path: ^/gestapp/transaction, roles: ROLE_EMPLOYED }
+        - { path: ^/gestapp/property/avenant, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/customer, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/document, roles: ROLE_EMPLOYED }
         - { path: ^/cart/product, roles: ROLE_EMPLOYED }

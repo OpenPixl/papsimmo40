@@ -1667,7 +1667,7 @@ class TransactionController extends AbstractController
         // récupération du nom de repertoire du bien en lien avec les photos
         $dir = $this->propertyService->getDir($property);
 
-        $pathdir = "/properties/".$dir."/documents/".$fileName;
+        $pathdir = $this->generateUrl('op_gestapp_transaction_document', ['id' => $transaction->getId(), 'name' => $fileName]);
 
         return $this->json([
             'code'=> 200,
@@ -2267,7 +2267,7 @@ class TransactionController extends AbstractController
             if($isSupprTracfinPdf && $isSupprTracfinPdf == true){
                 // récupération du nom de l'image
                 $tracfinPdfName = $transaction->getTracfinPdfFilename();
-                $pathTracfinPdf = $this->getParameter('property_doc_directory').'/documents/'.$tracfinPdfName;
+                $pathTracfinPdf = $this->getParameter('property_doc_directory').$dir.'/documents/'.$tracfinPdfName;
                 // On vérifie si l'image existe
                 if(file_exists($pathTracfinPdf)){
                     unlink($pathTracfinPdf);

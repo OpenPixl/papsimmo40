@@ -20,7 +20,8 @@ parameters:
     transaction_tracfin_directory: '%kernel.project_dir%/public/doc/transaction/tracfin'
     transaction_invoice_directory: '%kernel.project_dir%/public/doc/transaction/invoice'
     property_photo_directory: '%kernel.project_dir%/public/properties/'
-    property_doc_directory: '%kernel.project_dir%/public/properties/'
+    # Documents de transaction HORS de public/ : servis par TransactionFileController
+    property_doc_directory: '%private_directory%/properties/'
     property_product_directory: '%kernel.project_dir%/public/images/product/'
     prescriber_ci_directory: '%kernel.project_dir%/public/doc/prescriber/ci/'
     # Pièces d'identité / Kbis clients HORS de public/ : servis par CustomerFileController
