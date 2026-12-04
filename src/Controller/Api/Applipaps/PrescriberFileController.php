@@ -25,7 +25,7 @@ final class PrescriberFileController extends AbstractController
     public function __construct(
         #[Autowire('%kernel.project_dir%/public/employed/')] private string $avatarDirectory,
         // Pièces d'identité HORS de public/ : jamais servies par le serveur web
-        #[Autowire('%kernel.project_dir%/var/storage/prescriber/')] private string $ciDirectory,
+        #[Autowire('%private_directory%/prescriber/')] private string $ciDirectory,
     ) {}
 
     #[Route('', name: 'api_applipaps_prescriber_file_upload', methods: ['POST'])]

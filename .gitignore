@@ -9,6 +9,8 @@
 /var/
 /vendor/
 /.idea/
+# Fichiers sensibles (CI, Kbis, documents de transaction) : jamais dans git
+/private/
 /migrations/*.*
 ###< symfony/framework-bundle ###
 

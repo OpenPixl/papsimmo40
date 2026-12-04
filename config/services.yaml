@@ -4,6 +4,8 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Fichiers sensibles (CI, Kbis, documents de transaction) : hors de public/, jamais servis directement
+    private_directory: '%kernel.project_dir%/private'
     application_directory: '%kernel.project_dir%/public/images/application'
     avatars_directory: '%kernel.project_dir%/public/images/avatar'
     banners_directory: '%kernel.project_dir%/public/images/svg'
@@ -22,8 +24,8 @@ parameters:
     property_product_directory: '%kernel.project_dir%/public/images/product/'
     prescriber_ci_directory: '%kernel.project_dir%/public/doc/prescriber/ci/'
     # Pièces d'identité / Kbis clients HORS de public/ : servis par CustomerFileController
-    customer_ci_directory: '%kernel.project_dir%/var/storage/customer/'
-    customer_kbis_directory: '%kernel.project_dir%/var/storage/customer/'
+    customer_ci_directory: '%private_directory%/customer/'
+    customer_kbis_directory: '%private_directory%/customer/'
 
 services:
     # default configuration for services in *this* file
@@ -55,7 +57,7 @@ services:
     App\Controller\Admin\PrescriberController:
       arguments:
         $targetDirectoryAvatar: '%kernel.project_dir%/public/employed/'
-        $targetDirectoryCi: '%kernel.project_dir%/var/storage/prescriber/'
+        $targetDirectoryCi: '%private_directory%/prescriber/'
 
     App\Service\ftptransfertService:
         arguments:
