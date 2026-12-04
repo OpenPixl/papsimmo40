@@ -55,6 +55,13 @@ security:
         - { path: ^/(del|prescriber_del)/, roles: ROLE_ADMIN }
         - { path: ^/supadmin, roles: ROLE_SUPER_ADMIN }
         - { path: ^/test/, roles: ROLE_SUPER_ADMIN }
+        # --- /admin : formulaires du site public d'abord, puis back-office ---
+        - { path: ^/admin/contact/(new|contactOffline|AskPropertyInfo/[^/]+)$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/mail/AskPropertyInfo$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/mail/contactsupport$, roles: ROLE_PRESCRIBER }
+        - { path: ^/admin/search/propertydashboard/, roles: ROLE_PRESCRIBER }
+        - { path: ^/admin/(search|pdf|prescriber), roles: ROLE_EMPLOYED }
+        - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/espace_prescriber, roles: ROLE_PRECRIBER}
         - { path: ^/authentication_token, roles: PUBLIC_ACCESS }
         # --- API : exceptions publiques. Elles doivent rester AVANT la règle ^/api (Symfony applique la 1re règle qui correspond) ---
@@ -68,7 +75,7 @@ security:
         - { path: ^/gestapp/property/avenant, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/customer, roles: ROLE_EMPLOYED }
         - { path: ^/gestapp/document, roles: ROLE_EMPLOYED }
-        - { path: ^/cart/product, roles: ROLE_EMPLOYED }
+        - { path: ^/cart, roles: ROLE_EMPLOYED }
         # - { path: ^/profile, roles: ROLE_USER }
 
     role_hierarchy:
