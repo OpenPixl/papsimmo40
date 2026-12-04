@@ -117,13 +117,15 @@ final class TransactionFileController extends AbstractController
 
     /**
      * Les conventions de nommage du dossier du bien coexistent dans le code
-     * (PropertyService::getDir, ref avec « / » remplacé, pathDir des avenants).
+     * (PropertyService::getDir, ref avec « / » remplacé, ref suivie d'un « - », pathDir des avenants).
      *
      * @return string[]
      */
     private function candidateDirectories(Property $property, ?string $extraDir = null): array
     {
-        $dirs = [str_replace('/', '-', (string) $property->getRef())];
+        $ref = str_replace('/', '-', (string) $property->getRef());
+        // « {ref}- » : dossier créé à tort par l'ancien calcul d'AnnulationController (corrigé)
+        $dirs = [$ref, $ref.'-'];
         try {
             array_unshift($dirs, $this->propertyService->getDir($property));
         } catch (\Throwable) {

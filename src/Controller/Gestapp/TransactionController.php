@@ -342,7 +342,7 @@ class TransactionController extends AbstractController
             }
         }
         $originalFilename = pathinfo($document->getClientOriginalName(), PATHINFO_FILENAME);
-        $safeFilename = $this->slugger->slug($originalFilename);
+        $safeFilename = $this->withoutPrefix($this->slugger->slug($originalFilename), $suffixe);
         $newFilename = $suffixe.$safeFilename.'.'.$document->guessExtension();
         try {
             if (is_dir($pathdir)){
@@ -363,6 +363,12 @@ class TransactionController extends AbstractController
             // ... handle exception if something happens during file upload
         }
         return $newFilename;
+    }
+
+    /** Évite « tf-tf-… » quand le fichier envoyé porte déjà le préfixe de son type. */
+    private function withoutPrefix(string $safeFilename, string $prefix): string
+    {
+        return preg_replace('/^(?:'.preg_quote(rtrim($prefix, '-'), '/').'-)+/i', '', $safeFilename);
     }
 
     /**
@@ -1758,7 +1764,7 @@ class TransactionController extends AbstractController
                     }
                 }
                 $originalFilename = pathinfo($honorairespdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'fh-');
                 $newFilename = 'fh-'.$safeFilename.'.'.$honorairespdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -1956,7 +1962,7 @@ class TransactionController extends AbstractController
                     }
                 }
                 $originalFilename = pathinfo($actepdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'av-');
                 $newFilename = 'av-'.$safeFilename.'.'.$actepdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -2158,7 +2164,7 @@ class TransactionController extends AbstractController
                     }
                 }
                 $originalFilename = pathinfo($actepdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'av-');
                 $newFilename = 'av-'.$safeFilename.'.'.$actepdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -2292,7 +2298,7 @@ class TransactionController extends AbstractController
                 }
                 // Normalisation du nom de fichier
                 $originalFilename = pathinfo($tracfinpdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'tf-');
                 $newFilename = 'tf-'.$safeFilename.'.'.$tracfinpdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -2492,7 +2498,7 @@ class TransactionController extends AbstractController
                     }
                 }
                 $originalFilename = pathinfo($tracfinpdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'tf-');
                 $newFilename = 'tf-'.$safeFilename.'.'.$tracfinpdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -2608,7 +2614,7 @@ class TransactionController extends AbstractController
                 $mandataireLn = $transaction->getRefEmployed()->getLastName();
                 $mandataire = $mandataireFn."_".$mandataireLn;
                 $originalFilename = pathinfo($invoicepdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'fcol-');
                 $newFilename = 'fcol-'.$mandataire."-".$safeFilename.".".$invoicepdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){
@@ -2758,7 +2764,7 @@ class TransactionController extends AbstractController
 
                 $mandataire = $transaction->getRefEmployed()->getSlug();
                 $originalFilename = pathinfo($invoicepdf->getClientOriginalName(), PATHINFO_FILENAME);
-                $safeFilename = $slugger->slug($originalFilename);
+                $safeFilename = $this->withoutPrefix($slugger->slug($originalFilename), 'fcol-');
                 $newFilename = 'fcol-'.$mandataire."-".$safeFilename.".".$invoicepdf->guessExtension();
                 try {
                     if (is_dir($pathdir)){

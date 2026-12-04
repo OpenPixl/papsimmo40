@@ -11,6 +11,7 @@ use App\Form\Gestapp\Transaction\AnnulationType;
 use App\Repository\Gestapp\PropertyRepository;
 use App\Repository\Gestapp\TransactionRepository;
 use App\Service\EmailService;
+use App\Service\PropertyService;
 use App\Service\transactionService;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,6 +34,7 @@ class AnnulationController extends AbstractController
         public TransactionController $transactionController,
         public EmailService $emailService,
         public transactionService $transactionService,
+        private readonly PropertyService $propertyService,
         private readonly EntityManagerInterface $entityManager,
     ){
         $this->submit = true; // Initialisation de la variable $public
@@ -98,8 +100,7 @@ class AnnulationController extends AbstractController
                 // insertion du support de l'annulation
                 // récupération de la référence du dossier pour construire le chemin vers le dossier Property
                 $property = $propertyRepository->find($transaction->getProperty()->getId());
-                $ref = explode("/", $property->getRef());
-                $newref = $ref[0].'-'.$ref[1];
+                $newref = $this->propertyService->getDir($property);
                 $pathdir = $this->getParameter('property_doc_directory')."/".$newref."/documents/";
 
                 $supportFile = $form->get('supportFile')->getData();
@@ -227,8 +228,7 @@ class AnnulationController extends AbstractController
                 // insertion du support de l'annulation
                 // récupération de la référence du dossier pour construire le chemin vers le dossier Property
                 $property = $propertyRepository->find($transaction->getProperty()->getId());
-                $ref = explode("/", $property->getRef());
-                $newref = $ref[0].'-'.$ref[1];
+                $newref = $this->propertyService->getDir($property);
                 $pathdir = $this->getParameter('property_doc_directory')."/".$newref."/documents/";
 
                 $supportFile = $form->get('supportFile')->getData();
@@ -236,8 +236,8 @@ class AnnulationController extends AbstractController
                     // Ajout de la nouvelle photo
                     $originalName = pathinfo($supportFile->getClientOriginalName(), PATHINFO_FILENAME);
                     // this is needed to safely include the file name as part of the URL
-                    $safeName = 'ann-'.$slugger->slug($originalName);
-                    $newName = $safeName . $supportFile->guessExtension();
+                    $safeName = 'ann-'.$this->withoutPrefix($slugger->slug($originalName), 'ann-');
+                    $newName = $safeName.'.'.$supportFile->guessExtension();
 
                     // Move the file to the directory where brochures are stored
                     try {
@@ -266,8 +266,8 @@ class AnnulationController extends AbstractController
                     // Ajout de la nouvelle photo
                     $originalName = pathinfo($supportFact->getClientOriginalName(), PATHINFO_FILENAME);
                     // this is needed to safely include the file name as part of the URL
-                    $safeName = 'annfact-'.$slugger->slug($originalName);
-                    $newName = $safeName . $supportFact->guessExtension();
+                    $safeName = 'annfact-'.$this->withoutPrefix($slugger->slug($originalName), 'annfact-');
+                    $newName = $safeName.'.'.$supportFact->guessExtension();
 
                     // Move the file to the directory where brochures are stored
                     try {
@@ -296,8 +296,8 @@ class AnnulationController extends AbstractController
                     // Ajout de la nouvelle photo
                     $originalName = pathinfo($supportFactColl->getClientOriginalName(), PATHINFO_FILENAME);
                     // this is needed to safely include the file name as part of the URL
-                    $safeName = 'annfactcoll-'.$slugger->slug($originalName);
-                    $newName = $safeName . $supportFactColl->guessExtension();
+                    $safeName = 'annfactcoll-'.$this->withoutPrefix($slugger->slug($originalName), 'annfactcoll-');
+                    $newName = $safeName.'.'.$supportFactColl->guessExtension();
 
                     // Move the file to the directory where brochures are stored
                     try {
@@ -419,8 +419,7 @@ class AnnulationController extends AbstractController
                 $docFile = $form->get('docAnnulation')->getData();
 
                 $property = $propertyRepository->find($transaction->getProperty()->getId());
-                $ref = explode("/", $property->getRef());
-                $newref = $ref[0].'-'.$ref[1];
+                $newref = $this->propertyService->getDir($property);
                 $pathdir = $this->getParameter('property_doc_directory')."/".$newref."/documents/";
 
                 if($doctype == 'attestation_notaire'){
@@ -653,8 +652,7 @@ class AnnulationController extends AbstractController
         $access = $this->access($transaction);
 
         $property = $propertyRepository->find($transaction->getProperty()->getId());
-        $ref = explode("/", $property->getRef());
-        $newref = $ref[0].'-'.$ref[1];
+        $newref = $this->propertyService->getDir($property);
 
         if($file == 'Annulation'){
             $fileName = $annulation->getSupportName();
@@ -692,5 +690,11 @@ class AnnulationController extends AbstractController
                 'access' => $access
             ]),
         ], 200);
+    }
+
+    /** Évite « ann-ann-… » quand le fichier envoyé porte déjà le préfixe de son type. */
+    private function withoutPrefix(string $safeFilename, string $prefix): string
+    {
+        return preg_replace('/^(?:'.preg_quote(rtrim($prefix, '-'), '/').'-)+/i', '', $safeFilename);
     }
 }
