@@ -50,23 +50,20 @@ function showReco(event) {
     modalReco.show();
     document.getElementById('modalReco').querySelector('.modal-dialog').classList.add('modal-xl');
     document.getElementById('modalReco').querySelector('.modal-title').textContent = contentTitle;
-    if(crud === 'ADD'){
-        document.getElementById('modalReco').querySelector('#btnModalSubmit').textContent = "Ajouter la recommandation";
+    if(crud === 'ADD' || crud === 'EDIT'){
+        document.getElementById('modalReco').querySelector('#btnModalSubmit').textContent = crud === 'ADD' ? "Ajouter la recommandation" : "Modifier la recommandation";
         document.getElementById('modalReco').querySelector('#btnModalSubmit').href = url;
         document.getElementById('modalReco').querySelector('#btnModalSubmit').addEventListener('click', submitReco);
-    }else if(crud === 'EDIT'){
-        document.getElementById('modalReco').querySelector('#btnModalSubmit').textContent = "Modifier la recommandation";
-        document.getElementById('modalReco').querySelector('#btnModalSubmit').href = url;
-        document.getElementById('modalReco').querySelector('#btnModalSubmit').addEventListener('click', submitReco);
+        // Ajout : formulaire vierge (GET) ; modification : formulaire prérempli
         axios
-            .post(url)
+            .request({method: crud === 'ADD' ? 'get' : 'post', url: url})
             .then(function(response){
                 document.getElementById('modalReco').querySelector('.modal-body').innerHTML = response.data.formView;
                 // -- visuel sur le nom de jeune fille de l'annonceur--
-                let valannounceCivility = document.querySelector('input[name=reco\\[announceCivility\\]]:checked').value;
+                let valannounceCivility = document.querySelector('input[name=reco\\[announceCivility\\]]:checked')?.value ?? 0;
                 const radioBtnsannounceCivility = document.querySelectorAll('input[name=reco\\[announceCivility\\]]');
-                // -- visuel sur le nom de jeune fille de l'annonceur--
-                let valcustomerCivility = document.querySelector('input[name=reco\\[customerCivility\\]]:checked').value;
+                // -- visuel sur le nom de jeune fille du client--
+                let valcustomerCivility = document.querySelector('input[name=reco\\[customerCivility\\]]:checked')?.value ?? 0;
                 const radioBtnscustomerCivility = document.querySelectorAll('input[name=reco\\[customerCivility\\]]');
                 const cardComm = document.getElementById('cardComm');
                 let selectRecoStatut = document.getElementById('reco_statutReco');

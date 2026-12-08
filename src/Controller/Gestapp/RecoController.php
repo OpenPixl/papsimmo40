@@ -61,12 +61,14 @@ class RecoController extends AbstractController
     }
 
     #[Route('/gestapp/reco/new', name: 'op_gestapp_reco_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, RecoRepository $recoRepository): Response
     {
         $user = $this->getUser();
 
         $reco = new Reco();
-        $reco->setRefEmployed($user->getReferent());
+        // Saisie depuis le back-office : la recommandation revient au collaborateur connecté,
+        // ou à son référent s'il en a un.
+        $reco->setRefEmployed($user->getReferent() ?? $user);
         $reco->setAnnounceFirstName($user->getFirstName());
         $reco->setAnnounceLastName($user->getLastName());
         $reco->setAnnounceEmail($user->getEmail());
@@ -84,11 +86,24 @@ class RecoController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
 
             $reco->setOpenRecoAt(new \DateTime('now'));
+            // Consentements recueillis par AppliPAPs, absents du formulaire du back-office
+            $reco->setAuthRGPD(false);
+            $reco->setAuthCustomer(false);
 
             $entityManager->persist($reco);
             $entityManager->flush();
 
-            return $this->redirectToRoute('op_gestapp_reco_index', [], Response::HTTP_SEE_OTHER);
+            $recos = $this->isGranted('ROLE_ADMIN')
+                ? $recoRepository->findAll()
+                : $recoRepository->findBy(['refEmployed' => $user]);
+
+            return $this->json([
+                "code" => 200,
+                "message" => "La recommandation a été correctement ajoutée.",
+                'liste' => $this->renderView('gestapp/reco/include/_liste.html.twig', [
+                    'recos' => $recos
+                ])
+            ], 200);
         }
 
         // view
