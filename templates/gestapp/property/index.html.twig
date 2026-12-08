@@ -23,7 +23,7 @@
             const NewProperty = new bootstrap.Modal(modalAddNewProperty, { keyboard: true })
             const addNewProperty = document.getElementById('addNewProperty')
             const submitAddnewproperty = document.getElementById('submitAddnewproperty')
-            const ArrayMandats = []
+            let refMandat = 0
 
             const modalArchived = document.getElementById('modalArchived')
             modalArchived.addEventListener('show.bs.modal', function(event) {
@@ -44,15 +44,7 @@
                 submit.addEventListener('click', ArchivageProperty)
             });
 
-            axios
-                .get('/gestapp/property/getlistmandats')
-                .then(function(response){
-                    // alimenter le tableau des ref existantes
-                    let ListMandats = response.data.listmandats
-                    ListMandats.forEach((element) => {
-                        ArrayMandats.push(parseInt(element))
-                    })
-                })
+
 
             addNewProperty.addEventListener('click', function(event){
                 event.preventDefault()
@@ -70,24 +62,35 @@
                     //document.getElementById("submitAddnewproperty").href = '/gestapp/property/add/0/0'
                 }
             })
-            // III. Modification de l'addresse de traitement sur l'input
-            document.getElementById('add_property_refMandat').addEventListener('input', function(event){
-                let newmandat = parseInt(document.getElementById('add_property_refMandat').value)
-                let flag = 0
-                for(let i=0; i<ArrayMandats.length; i++) {
-                    if(newmandat === ArrayMandats[i]) {
-                        flag = 1;
-                    }
-                }
-                if(flag === 1){
-                    document.getElementById("add_property_refMandat").classList.remove("is-valid")
-                    document.getElementById("add_property_refMandat").classList.add("is-invalid")
-                    document.getElementById('refmandat_error').innerHTML = 'Corrigez ce numéro, il est présent dans la liste des biens <b>Paps immo</b>.'
 
+            // III. Modification de l'addresse de traitement sur l'input
+            let holes = []
+            axios.get('/gestapp/property/getlistmandats').then(function(response){
+                refMandat = parseInt(response.data.refmandat) || 0
+                // numéros libres sous le dernier mandat (vide tant que le contrôleur ne les renvoie pas)
+                holes = (response.data.holes || []).map(n => parseInt(n))
+            })
+            document.getElementById('add_property_refMandat').addEventListener('input', function(event){
+                // Input vide : la case revient à son état neutre, aucune vérification
+                if(this.value.trim() === ''){
+                    this.classList.remove("is-valid", "is-invalid")
+                    document.getElementById('refmandat_error').textContent = ''
+                    return
+                }
+
+                let newmandat = parseInt(this.value)
+                let isHole = holes.includes(newmandat)
+                // valide : au-dessus du dernier mandat, ou numéro libre resté entre deux mandats
+                if(newmandat > refMandat || isHole){
+                    this.classList.remove("is-invalid")
+                    this.classList.add("is-valid")
+                    document.getElementById('refmandat_error').textContent = isHole
+                        ? "Numéro libre, resté entre deux mandats."
+                        : "Numéro de mandat valide."
                 }else{
-                    document.getElementById("add_property_refMandat").classList.remove("is-invalid")
-                    document.getElementById("add_property_refMandat").classList.add("is-valid")
-                    document.getElementById('refmandat_error').textContent = "Numéro de mandat valide."
+                    this.classList.remove("is-valid")
+                    this.classList.add("is-invalid")
+                    document.getElementById('refmandat_error').innerHTML = 'Corrigez ce numéro, il est présent dans la liste des biens <b>Paps immo</b>.'
                 }
             })
 

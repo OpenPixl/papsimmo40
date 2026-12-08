@@ -347,17 +347,31 @@ class PropertyController extends AbstractController
     #[Route('/getlistmandats', name:'op_gestapp_property_getlastmandat', methods: ['GET'])]
     public function getLastMandat(PropertyRepository $propertyRepository){
 
-        // Récupère uniquement les refMandat des biens non archivés (sans hydrater les entités)
-        $listMandats = $propertyRepository->createQueryBuilder('p')
-            ->select('p.RefMandat')
-            ->where('p.isArchived = 0')
+        // Tous les numéros attribués, archivés compris (0 = bien sans mandat)
+        $used = array_map('intval', $propertyRepository->createQueryBuilder('p')
+            ->select('DISTINCT p.RefMandat')
+            ->where('p.RefMandat > 0')
+            ->orderBy('p.RefMandat', 'DESC')
             ->getQuery()
-            ->getSingleColumnResult();
+            ->getSingleColumnResult());
+
+        $last = $used[0] ?? 0;
+        $taken = array_flip($used);
+
+        // Les 3 numéros libres les plus hauts sous le dernier, dans une fenêtre de 20
+        $holes = [];
+        $floor = max(0, $last - 20);
+        for ($n = $last - 1; $n > $floor && count($holes) < 3; $n--) {
+            if (!isset($taken[$n])) {
+                $holes[] = $n;
+            }
+        }
 
         return $this->json([
-            'code'=> 200,
-            'message' => "Le bien a été archivé sur le site.",
-            'listmandats' => $listMandats
+            'code' => 200,
+            'refmandat' => $last,
+            'holes' => $holes,        // ex. [220, 218]
+            'listmandats' => $used,   // pour show.js
         ], 200);
     }
 
