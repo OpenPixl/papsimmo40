@@ -21,6 +21,7 @@ services:
     environment:
       - discovery.type=single-node
       - ES_JAVA_OPTS=-Xms2g -Xmx2g
+      - ingest.geoip.downloader.enabled=false
     ports:
       - "9200:9200"
       - "9300:9300"
