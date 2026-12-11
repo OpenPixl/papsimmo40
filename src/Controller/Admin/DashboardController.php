@@ -76,8 +76,8 @@ class DashboardController extends AbstractController
                 ],
                 [
                     'label' => 'Biens en '. $year-2,
-                    'backgroundColor' => 'rgb(52, 152, 219)',
-                    'borderColor' => 'rgb(rgb(40, 116, 166)',
+                    'backgroundColor' => 'rgb(133, 193, 233)',
+                    'borderColor' => 'rgb(52, 152, 219)',
                     'data' => $months_cpropertiesold2,
                 ]
             ],
