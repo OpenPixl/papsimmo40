@@ -192,156 +192,44 @@ class PublicationController extends AbstractController
         ]);
     }
 
-    // Lister les biens par diffuseur
+    // Lister les biens par diffuseur : aperçu, en texte brut, du fichier d'annonces construit comme
+    // ftptransfertService::selogerFTP() / figaroFTP() (mêmes biens, même arrayRow) ; aucun envoi FTP, aucun fichier écrit
     #[Route('/listdiffuseur/{diffuseur}', name: 'app_gestapp_publication_seloger', methods: ['GET'])]
-    public function listdiffuseur($diffuseur, PropertyRepository $propertyRepository, Request $request, PropertyService $propertyService, PhotoRepository $photoRepository, ComplementRepository $complementRepository)
+    public function listdiffuseur(string $diffuseur, PropertyRepository $propertyRepository, PropertyService $propertyService): Response
     {
-
-        if($diffuseur == 'SL'){
-            $properties = $propertyRepository->reportpropertycsv3();            // On récupère les biens à publier sur SeLoger
-
-            $rows = array();
-            foreach ($properties as $property){
-                $propriete = $propertyRepository->find($property['id']);
-                //destination du bien
-                $destination = $propertyService->getDestination($propriete);
-                // Description de l'annonce
-                $annonce = $propertyService->getAnnonce($propriete);
-                //dd($annonce);
-
-                $dates = $propertyService->getDates($property);
-
-                // Calcul des honoraires en %
-                //$honoraires = round(100 - (($property['price'] * 100) / $property['priceFai']), 2);
-                //dd($property['price'], $property['priceFai'], $honoraires);
-
-                // Récupération des images liées au bien
-                $url = $propertyService->getUrlPhotos($property);
-                $titrephoto = $propertyService->getTitrePhotos($property);
-
-                // Orientation
-                if($property['orientation'] = 'nord'){
-                    $nord = 1;
-                    $est = 0;
-                    $sud = 0;
-                    $ouest = 0;
-                }elseif($property['orientation'] = 'est'){
-                    $nord = 0;
-                    $est = 1;
-                    $sud = 0;
-                    $ouest = 0;
-                }elseif($property['orientation'] = 'sud'){
-                    $nord = 0;
-                    $est = 0;
-                    $sud = 1;
-                    $ouest = 0;
-                }else{
-                    $nord = 0;
-                    $est = 0;
-                    $sud = 0;
-                    $ouest = 1;
-                }
-
-                // publication sur les réseaux
-                $publications = 'SL';
-                // version du document
-                $version = '4.11';
-
-                // Transformation terrace en booléen
-                if($property['terrace']){$terrace = 1;}else{$terrace = 0;}
-
-                $infos = ['refDossier' => 'RC1860977', 'publications' => $publications, 'version' => $version, 'nord' => $nord, 'ouest' => $ouest, 'sud' => $sud, 'est' => $est, 'terrace' => $terrace];
-
-                // Equipements
-                $idcomplement = $property['idComplement'];
-                $equipments = $complementRepository->findBy(['id'=> $idcomplement]);
-                //dd($equipments);
-
-                // Récupération DPE & GES
-                $bilanDpe = $propertyService->getClasseDpe($propriete);
-                $bilanGes = $propertyService->getClasseGes($propriete);
-
-                // Création d'une ligne du tableau
-                $data = $propertyService->arrayRowSLFIG($propriete, $destination, $dates, $infos, $url, $titrephoto, $property);
-                $rows[] = implode('!#', $data);
-            }
-            $content = implode("\n", $rows);
-            //dd($content);
+        $diffuseurs = [
+            'SL' => ['publications' => 'SL', 'refDossier' => 'RC1860977'],
+            'FIG' => ['publications' => 'Figaro', 'refDossier' => '107428'],
+        ];
+        if (!isset($diffuseurs[$diffuseur])) {
+            throw $this->createNotFoundException('Diffuseur inconnu : SL ou FIG.');
         }
-        elseif ($diffuseur == 'FIG'){
-            $properties = $propertyRepository->reportpropertyfigaroFTP();
+        $properties = 'SL' === $diffuseur ? $propertyRepository->reportpropertycsv3() : $propertyRepository->reportpropertyfigaroFTP();
+        $version = '4.11';                                                      // version du format
 
-            $rows = array();
-            foreach ($properties as $property){
-                $propriete = $propertyRepository->find($property['id']);
-                //destination du bien
-                $destination = $propertyService->getDestination($propriete);
-                // Description de l'annonce
-                $annonce = $propertyService->getAnnonce($propriete);
-                //dd($annonce);
+        $rows = [];
+        foreach ($properties as $property) {
+            $propriete = $propertyRepository->find($property['id']);
+            $destination = $propertyService->getDestination($propriete);
+            // énergies : même source que l'export réel de chaque diffuseur
+            $energies = 'SL' === $diffuseur ? $propriete->getOptions()->getEnergies() : $propertyService->getEnergies($propriete);
+            $dates = $propertyService->getDates($property);
+            $url = $propertyService->getUrlPhotos($property);
+            $titrephoto = $propertyService->getTitrePhotos($property);
 
-                $dates = $propertyService->getDates($property);
+            [$nord, $est, $sud, $ouest] = array_map(fn ($o) => (int) ($o === $property['orientation']), ['nord', 'est', 'sud', 'ouest']);
+            $infos = $diffuseurs[$diffuseur] + [
+                'version' => $version, 'nord' => $nord, 'ouest' => $ouest, 'sud' => $sud, 'est' => $est,
+                'terrace' => $property['terrace'] ? 1 : 0,
+                'typeMandat' => 1 === $property['isWithExclusivity'] ? 'oui' : 'non',
+            ];
 
-                // Calcul des honoraires en %
-                //$honoraires = round(100 - (($property['price'] * 100) / $property['priceFai']), 2);
-                //dd($property['price'], $property['priceFai'], $honoraires);
-
-                // Récupération des images liées au bien
-                $url = $propertyService->getUrlPhotos($property);
-                $titrephoto = $propertyService->getTitrePhotos($property);
-
-                // Orientation
-                if($property['orientation'] = 'nord'){
-                    $nord = 1;
-                    $est = 0;
-                    $sud = 0;
-                    $ouest = 0;
-                }elseif($property['orientation'] = 'est'){
-                    $nord = 0;
-                    $est = 1;
-                    $sud = 0;
-                    $ouest = 0;
-                }elseif($property['orientation'] = 'sud'){
-                    $nord = 0;
-                    $est = 0;
-                    $sud = 1;
-                    $ouest = 0;
-                }else{
-                    $nord = 0;
-                    $est = 0;
-                    $sud = 0;
-                    $ouest = 1;
-                }
-
-                // publication sur les réseaux
-                $publications = 'Figaro';
-                // version du document
-                $version = '4.11';
-                // Transformation terrace en booléen
-                if($property['terrace']){$terrace = 1;}else{$terrace = 0;}
-
-                $infos = ['refDossier' => '107428', 'publications' => $publications, 'version' => $version, 'nord' => $nord, 'ouest' => $ouest, 'sud' => $sud, 'est' => $est, 'terrace' => $terrace];
-
-                // Equipements
-                $idcomplement = $property['idComplement'];
-                $equipments = $complementRepository->findBy(['id'=> $idcomplement]);
-                //dd($equipments);
-
-                // Récupération DPE & GES
-                $bilanDpe = $propertyService->getClasseDpe($propriete);
-                $bilanGes = $propertyService->getClasseGes($propriete);
-
-                // Création d'une ligne du tableau
-                $data = $propertyService->arrayRowSLFIG($propriete, $destination, $dates, $infos, $url, $titrephoto, $property);
-                $rows[] = implode('!#', $data);
-            }
-            $content = implode("\n", $rows);
-            //dd($content);
+            $data = $propertyService->arrayRow($propriete, $destination, $energies, $dates, $infos, $url, $titrephoto, $property, $version);
+            ksort($data);
+            $rows[] = implode('!#', $data);
         }
-        else{
-            $properties = [];
-            //dd($properties);
-        }
+
+        return new Response(implode("\n", $rows), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     #[Route('/{id}', name: 'app_gestapp_publication_delete', methods: ['POST'])]
