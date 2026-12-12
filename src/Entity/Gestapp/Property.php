@@ -13,6 +13,7 @@ use App\Entity\Gestapp\choice\PropertySscategory;
 use App\Entity\Gestapp\choice\propertyFamily;
 use App\Entity\Gestapp\choice\propertyRubric;
 use App\Entity\Gestapp\choice\propertyRubricss;
+use App\Enum\ChargeHonoraires;
 use App\Repository\Gestapp\PropertyRepository;
 use Cocur\Slugify\Slugify;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -195,6 +196,9 @@ class Property
     #[ORM\Column(type: 'integer', nullable: true)]
     #[Groups(['property:list', 'property:item', 'property:write:patch', 'reco:item'])]
     private $honoraires;
+
+    #[ORM\Column(length: 20, enumType: ChargeHonoraires::class, options: ['default' => 'acquereur'])]
+    private ChargeHonoraires $chargeHonoraires = ChargeHonoraires::Acquereur;
 
     #[ORM\Column(type: 'integer', nullable: true)]
     #[Groups(['property:list', 'property:item', 'property:write:patch', 'reco:item'])]
@@ -1652,6 +1656,18 @@ class Property
                 $propertyDocument->setProperty(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getChargeHonoraires(): ChargeHonoraires
+    {
+        return $this->chargeHonoraires;
+    }
+
+    public function setChargeHonoraires(ChargeHonoraires $chargeHonoraires): self
+    {
+        $this->chargeHonoraires = $chargeHonoraires;
 
         return $this;
     }

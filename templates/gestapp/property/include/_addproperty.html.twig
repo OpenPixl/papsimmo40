@@ -64,6 +64,22 @@
             </div>
         </div>
     </div>
+    <div class="col-12 mt-2">
+        <p class="fw-semibold mb-0 border-bottom">
+            <i class="fa-regular fa-circle-3"></i> Indiquez qui prend en charge les honoraires (vente).
+        </p>
+        <div class="row align-self-center mt-1">
+            <div class="col-2">{{ form_label(form.chargeHonoraires, '', {'label_attr': {'class' : 'text-secondary'}}) }}</div>
+            <div class="col-10">
+                {% for choice in form.chargeHonoraires %}
+                    <div class="form-check form-check-inline">
+                        {{ form_widget(choice, {'attr': {'class': 'form-check-input'}}) }}
+                        {{ form_label(choice, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
     {{ form_rest(form) }}
 </div>
 {{ form_end(form) }}

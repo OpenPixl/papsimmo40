@@ -2,10 +2,12 @@
 
 namespace App\Form\Gestapp\Property;
 
+use App\Enum\ChargeHonoraires;
 use App\Form\Model\AddPropertyModel;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SearchType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -57,6 +59,14 @@ class AddPropertyType extends AbstractType
                     'Vente pour professionnel' => ['data-data' => 49],
                     'Location pour professionnel' => ['data-data' => 48],
                 ]
+            ])
+            ->add('chargeHonoraires', EnumType::class, [
+                'label' => 'Honoraires',
+                'class' => ChargeHonoraires::class,
+                'choice_label' => fn (ChargeHonoraires $charge) => $charge->label(),
+                'expanded' => true,
+                'multiple' => false,
+                'data' => ChargeHonoraires::Acquereur,          // création : coché par défaut
             ])
         ;
     }

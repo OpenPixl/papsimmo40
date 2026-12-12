@@ -6,6 +6,7 @@ use App\Entity\Gestapp\Complement;
 use App\Entity\Gestapp\Customer;
 use App\Entity\Gestapp\Property;
 use App\Entity\Gestapp\Publication;
+use App\Enum\ChargeHonoraires;
 use App\Repository\Gestapp\choice\OtherOptionRepository;
 use App\Repository\Gestapp\choice\PropertyEnergyRepository;
 use App\Repository\Gestapp\choice\PropertyEquipementRepository;
@@ -713,7 +714,33 @@ class PropertyService
     }
 
     // Génération des lignes du tableau au format POLIRIS 4.11
+    /**
+     * Colonnes 15, 302 et 303 des exports diffuseurs (hors ParuVendu et Green-Acres).
+     * Vente : 302 = qui paie les honoraires ; s'ils sont à la charge de l'acquéreur,
+     * 303 = prix hors honoraires et 15 = taux des honoraires sur ce prix (2 décimales).
+     * Location : 15 garde les honoraires locataire, 302 et 303 restent vides.
+     */
+    public function getHonorairesDiffusion(Property $propriete, array $destination): array
+    {
+        $result = ['taux' => $destination['rentChargeHonoraire'], 'charge' => '', 'prixHorsHonoraires' => ''];
+        if ('vente' !== $destination['destination']) {
+            return $result;
+        }
+
+        $charge = $propriete->getChargeHonoraires();
+        $result['charge'] = $charge->code();
+        if (ChargeHonoraires::Acquereur === $charge) {
+            $price = (int) $propriete->getPrice();
+            $result['prixHorsHonoraires'] = $price > 0 ? $price : '';
+            $result['taux'] = $price > 0 ? number_format((int) $propriete->getHonoraires() * 100 / $price, 2, '.', '') : '';
+        }
+
+        return $result;
+    }
+
     public function arrayRow(Property $propriete, $destination, $energies, $dates, $infos, $url, $titrephoto, $property, $version){
+
+        $honoraires = $this->getHonorairesDiffusion($propriete, $destination);
 
         $data = [
             1 => '"' . $infos['refDossier'] . '"',                                  // 1 - Identifiant Agence
@@ -730,7 +757,7 @@ class PropertyService
             12 => '"' . $destination['rent'] . '"',                                 // 12 - Loyer / mois murs
             13 => '"' . $destination['rentCC'] . '"',                               // 13 - Loyer CC
             14 => '"' . $destination['rentHT'] . '"',                               // 14 - Loyer HT
-            15 => '"' . $destination['rentChargeHonoraire'] . '"',                  // 15 - Honoraires
+            15 => '"' . $honoraires['taux'] . '"',                                  // 15 - Honoraires (location : honoraires locataire ; vente à la charge de l'acquéreur : taux en %)
             16 => '"' . $property['surfaceHome'] . '"',                             // 16 - Surface (m²)
             17 => '"' . $property['surfaceLand'] . '"',                             // 17 - Surface terrain (m²)
             18 => '"' . $property['piece'] . '"',                                   // 18 - NB de pièces
@@ -1017,8 +1044,8 @@ class PropertyService
             299 => '""',                                                            // 299 - Longitude
             300 => '""',                                                            // 300 - Précision GPS
             301 => '"' . $infos['version'] . '"',                                   // 301 - Version Format
-            302 => '""',                                                            // 302 - Honoraires à la charge de l'acquéreur
-            303 => '""',                                                            // 303 - Prix hors honoraires acquéreur
+            302 => '"' . $honoraires['charge'] . '"',                               // 302 - Honoraires à la charge de : 1 acquéreur, 2 vendeur, 3 partagés (ventes)
+            303 => '"' . $honoraires['prixHorsHonoraires'] . '"',                   // 303 - Prix hors honoraires acquéreur
             304 => '""',                                                            // 304 - Modalités charges locataire
             305 => '""',                                                            // 305 - Complément loyer
             306 => '""',                                                            // 306 - Part honoraires état des lieux

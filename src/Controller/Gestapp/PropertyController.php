@@ -5,6 +5,7 @@ namespace App\Controller\Gestapp;
 use App\Entity\Gestapp\Photo;
 use App\Entity\Gestapp\Property;
 use App\Form\Gestapp\Property\AddMandatType;
+use App\Enum\ChargeHonoraires;
 use App\Form\Gestapp\Property\AddPropertyType;
 use App\Form\Gestapp\Property\annonceType;
 use App\Form\Gestapp\Property\InformationsType;
@@ -581,6 +582,7 @@ class PropertyController extends AbstractController
             $rubricss = $rubricssRepository->find($data['id']);
 
             $property = $propertyService->add_NewProperty($employed, $family, $rubric, $rubricss, $lastproperty, $refNumDate, $isNomandat, $RefMandat, $typeMandat);
+            $property->setChargeHonoraires($form->get('chargeHonoraires')->getData() ?? ChargeHonoraires::Acquereur);
             $qrCode = $qrcodeService->qrcodeOneProperty($property);
             $property->setQrcodeUrl($qrCode);
 

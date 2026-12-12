@@ -2,6 +2,8 @@
 
 namespace App\Form\Model;
 
+use App\Enum\ChargeHonoraires;
+
 class AddPropertyModel
 {
     public function __construct(
@@ -9,6 +11,7 @@ class AddPropertyModel
         public ?int $refMandat = null,
         public ?string $type_mandat = null,
         public ?int $destination = null,
+        public ?ChargeHonoraires $chargeHonoraires = ChargeHonoraires::Acquereur,
     )
     {}
 }
