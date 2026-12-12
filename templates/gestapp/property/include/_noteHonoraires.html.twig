@@ -1,0 +1,22 @@
+{# Note sous les champs prix / honoraires d'une vente : qui paie les honoraires et à quel taux.
+   Taux à la charge de l'acquéreur : sur le prix net vendeur (taux transmis aux portails) ;
+   à la charge du vendeur ou partagés : sur le prix de vente honoraires inclus. #}
+{% set charge = property.chargeHonoraires %}
+{% set price = property.price|default(0) %}
+{% set fai = property.priceFai|default(0) %}
+{% set hono = property.honoraires|default(0) %}
+<div class="row mb-1">
+    <div class="col-12">
+        <p class="form-text small text-secondary mb-0">
+            <i class="fa-regular fa-circle-info"></i>
+            Honoraires <b>{{ charge.label|lower }}</b>
+            {%- if hono > 0 and charge.value == 'acquereur' and price > 0 -%}
+                , soit <b>{{ (hono * 100 / price)|format_number({fraction_digit: 2}, locale='fr') }} %</b> du prix net vendeur.
+            {%- elseif hono > 0 and fai > 0 -%}
+                , soit <b>{{ (hono * 100 / fai)|format_number({fraction_digit: 2}, locale='fr') }} %</b> du prix de vente honoraires inclus.
+            {%- else -%}
+                . Le taux s'affichera une fois le prix et les honoraires enregistrés.
+            {%- endif %}
+        </p>
+    </div>
+</div>
